@@ -322,7 +322,8 @@ const AddNewMember = () => {
     } catch (error) {
       Alert.alert(
         error.cancelled ? "Payment Cancelled" : "Payment Error",
-        error.message || "Failed to process payment. Please try again."
+        error.message || "Failed to process payment. Please try again.",
+        [{ text: "Go Back", onPress: () => setIsProcessingPayment(false) }]
       );
     } finally {
       setIsProcessingPayment(false);

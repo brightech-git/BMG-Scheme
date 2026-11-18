@@ -371,12 +371,12 @@ function LoginPage({ route }) {
 
                 {/* Google Button */}
                 <TouchableOpacity
-                  style={[styles.googleButton, googleLoading && styles.disabledButton]}
+                  style={[styles.googleButton, socialLoading && styles.disabledButton]}
                   onPress={handleGoogleSignIn}
-                  disabled={googleLoading}
+                  disabled={socialLoading}
                 >
 
-                  {googleLoading ? (
+                  {socialLoading ? (
                     <ActivityIndicator color={COLORS.primary} />
                   ) : (
                     <View style={styles.googleButtonContent}>

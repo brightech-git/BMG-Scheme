@@ -66,7 +66,9 @@ export const normalizeRazorpayError = (error) => {
     code: error?.code,
     reason,
     gatewayCode: detail.code,
-    message: cancelled ? "Checkout was closed. Check payment history if money was deducted."
+    message: cancelled ? "You cancelled the payment. Go back and try again when you are ready."
+      : reason === "payment_error"
+        ? "Payment was not completed. Go back and try again. If money was deducted, check your payment history before retrying."
       : description || (error?.code === 2 || error?.code === "2"
         ? "A network error interrupted checkout. Check your connection and payment history before retrying."
         : "Payment was not completed. Check payment history if money was deducted."),

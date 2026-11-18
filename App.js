@@ -70,12 +70,15 @@ export default function App() {
 
         const response = await getAppStatus();
         setAppStatus(response);
-        setAppEnabled(response?.enabled ?? false);
+        // Maintenance gate temporarily disabled.
+        // setAppEnabled(response?.enabled ?? false);
+        setAppEnabled(true);
         setDevMessage(response?.message ?? "");
 
       } catch (error) {
         console.error("Initialization error:", error);
-        setAppEnabled(false);
+        // setAppEnabled(false);
+        setAppEnabled(true);
       }
     };
     initApp();

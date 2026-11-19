@@ -1,4 +1,7 @@
 import { API_BASE_URL } from "../Config/API";
+import { fetch } from "expo/fetch";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { readJsonResponse } from "../utils/ApiResponse";
 
 class NotificationService {
   // Get all notifications for a user
@@ -35,32 +38,37 @@ class NotificationService {
   // Get unread notification count for a user
   async getUnreadCount(userId) {
     try {
-
+      if (!userId) return { code: 200, data: { unreadCount: 0, status: "success" } };
+      const token = await AsyncStorage.getItem("authToken");
       const response = await fetch(
-        `${API_BASE_URL}/notifications/user/${userId}/unread-count`
+        `${API_BASE_URL}/notifications/user/${userId}/unread-count`,
+        {
+          headers: {
+            Accept: "application/json",
+            ...(token ? { Authorization: `Bearer ${token.replace(/^Bearer\s+/i, "").trim()}` } : {}),
+          },
+        }
       );
 
 
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`Server error details: ${errorText}`);
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
+      const result = await readJsonResponse(response, "Unread notifications");
+      const data = result?.data ?? result;
+      if (result?.success === false) throw new Error(result.message || "Unable to fetch unread count.");
+      const count = Number(data?.unreadCount ?? data?.count ?? (typeof data === "number" ? data : 0));
+      if (!Number.isFinite(count) || count < 0) throw new Error("Server returned an invalid unread count.");
 
 
       return {
         code: 200,
         data: {
-          unreadCount: data.unreadCount || data.count || 0,
-          status: data.status || "success"
+          unreadCount: count,
+          status: data?.status || "success"
         },
         message: "Unread count fetched successfully",
       };
     } catch (error) {
-      console.error("Error fetching unread count:", error);
+      console.warn("Unread count refresh failed:", error.message);
       return {
         code: 500,
         data: { unreadCount: 0, status: "error" },

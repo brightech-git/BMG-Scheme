@@ -5,11 +5,11 @@ import {
   Text,
   TouchableOpacity,
   Image,
-  Animated,
   ToastAndroid,
   Platform,
   Linking,
 } from "react-native";
+import Animated, { cancelAnimation, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from "react-native-reanimated";
 import { MaterialIcons } from "@expo/vector-icons";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { useNavigation } from "@react-navigation/native";
@@ -70,47 +70,29 @@ const getFormattedUpdateTime = () => {
 
 // ========== Icon Animation ==========
 const useIconAnimation = (delay = 0) => {
-  const animationValue = useRef(new Animated.Value(0)).current;
+  const progress = useSharedValue(0);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const animation = Animated.loop(
-      Animated.timing(animationValue, {
-        toValue: 1,
-        duration: ANIMATION_DURATION,
-        useNativeDriver: true,
-      })
+    if (reducedMotion) {
+      progress.value = 0;
+      return;
+    }
+    progress.value = withDelay(
+      delay,
+      withRepeat(withTiming(1, { duration: ANIMATION_DURATION }), -1),
     );
+    return () => cancelAnimation(progress);
+  }, [delay, progress, reducedMotion]);
 
-    const timer = delay
-      ? setTimeout(() => animation.start(), delay)
-      : animation.start();
-    return () => {
-      animation.stop();
-      if (timer) clearTimeout(timer);
-    };
-  }, []);
-
-  return {
+  return useAnimatedStyle(() => ({
     transform: [
       { perspective: 1000 },
-      {
-        rotateY: animationValue.interpolate({
-          inputRange: [0, 0.5, 1],
-          outputRange: ["0deg", "180deg", "360deg"],
-        }),
-      },
-      {
-        scale: animationValue.interpolate({
-          inputRange: [0, 0.5, 1],
-          outputRange: [1, 0.8, 1],
-        }),
-      },
+      { rotateY: interpolate(progress.value, [0, 0.5, 1], [0, 180, 360]) + "deg" },
+      { scale: interpolate(progress.value, [0, 0.5, 1], [1, 0.8, 1]) },
     ],
-    opacity: animationValue.interpolate({
-      inputRange: [0, 0.5, 1],
-      outputRange: [1, 0.6, 1],
-    }),
-  };
+    opacity: interpolate(progress.value, [0, 0.5, 1], [1, 0.6, 1]),
+  }));
 };
 
 // ========== Header ==========
@@ -150,7 +132,7 @@ function Header() {
       if (!userId) return;
 
       const result = await NotificationService.getUnreadCount(userId);
-      setUnreadCount(result.code === 200 ? result.data.unreadCount || 0 : 0);
+      if (result.code === 200) setUnreadCount(result.data.unreadCount || 0);
     } catch {
       // optional: ignore or log
     }
@@ -163,7 +145,7 @@ function Header() {
 
     // Intervals
     const rateInterval = setInterval(fetchRates, 20000); // every 20s
-    const notifInterval = setInterval(fetchUnreadNotifications, 1000); // every 1s
+    const notifInterval = setInterval(fetchUnreadNotifications, 30000); // every 30s
 
     return () => {
       clearInterval(rateInterval);

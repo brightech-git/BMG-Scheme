@@ -1,31 +1,28 @@
 import React, { useEffect } from 'react';
-import { View, Animated, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { colors } from '../../utils';
 
 const SkeletonLoader = ({ width, height, style }) => {
-  const animatedValue = new Animated.Value(0);
+  const opacity = useSharedValue(0.5);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(animatedValue, {
-          toValue: 1,
-          duration: 1500,
-          useNativeDriver: true,
-        }),
-        Animated.timing(animatedValue, {
-          toValue: 0,
-          duration: 1500,
-          useNativeDriver: true,
-        }),
-      ])
-    ).start();
-  }, []);
+    if (reducedMotion) {
+      opacity.value = 0.5;
+      return;
+    }
+    opacity.value = withRepeat(
+      withSequence(
+        withTiming(0.7, { duration: 1500 }),
+        withTiming(0.3, { duration: 1500 }),
+      ),
+      -1,
+    );
+    return () => cancelAnimation(opacity);
+  }, [opacity, reducedMotion]);
 
-  const opacity = animatedValue.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.3, 0.7],
-  });
+  const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
 
   return (
     <Animated.View
@@ -34,9 +31,9 @@ const SkeletonLoader = ({ width, height, style }) => {
         {
           width,
           height,
-          opacity,
         },
         style,
+        animatedStyle,
       ]}
     />
   );

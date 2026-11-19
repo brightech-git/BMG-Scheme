@@ -1,6 +1,6 @@
 import { payWithRazorpay } from "../../services/RazorpayService";
 import React, { useState, useEffect } from "react";
-import { View, Alert, StyleSheet, ActivityIndicator, Text } from "react-native";
+import { View, Alert, StyleSheet, ActivityIndicator, Text, TouchableOpacity } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import appTheme from "../../utils/Theme";
 import MemberDetailsPage from "./MemberDetailsPage";
@@ -11,6 +11,7 @@ import smsService from "../../services/SMSService";
 import { sendJoinSchemeNotification } from "../../services/CommonNotificationService";
 import { getAppliedReferralStatus } from "../../services/ReferalService";
 import { buildMemberCreateBody, createMember } from "../../services/MemberCreateService";
+import { getJoinKycRequirement } from "../../services/JoinKycService";
 
 const { COLORS } = appTheme;
 
@@ -62,6 +63,20 @@ const AddNewMember = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [ReferralCode, setReferralCode] = useState(null);
+  const [requireFullKyc, setRequireFullKyc] = useState(null);
+  const [kycControlError, setKycControlError] = useState("");
+  const [kycControlAttempt, setKycControlAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    setKycControlError("");
+    getJoinKycRequirement().then((required) => {
+      if (active) setRequireFullKyc(required);
+    }).catch((error) => {
+      if (active) setKycControlError(error.message || "Unable to load joining requirements.");
+    });
+    return () => { active = false; };
+  }, [kycControlAttempt]);
 
   useEffect(() => { fetchReferralStatus(); }, []);
 
@@ -197,6 +212,7 @@ const AddNewMember = () => {
       memberData, numericSchemeId, groupCode, regNo,
       schemeFormData, referralCode: ReferralCode || "",
       paymentResponse, cashPayment,
+      requireFullKyc,
     });
     const responseData = await createMember(requestBody);
 
@@ -300,14 +316,21 @@ const AddNewMember = () => {
       const defaultContact = transformedMemberData?.mobile || "";
       const amount = schemeFormData.amount;
 
-      const nmData = buildMemberCreateBody({
-        memberData: transformedMemberData, numericSchemeId, groupCode, regNo,
-        schemeFormData: { ...schemeFormData, modePay: "O" }, referralCode: ReferralCode || "",
-      });
+      const joinOrderPayload = {
+        GROUPCODE: groupCode,
+        AMOUNT: Number(amount),
+        NMDATA: buildMemberCreateBody({
+          memberData: transformedMemberData,
+          numericSchemeId, groupCode, regNo, schemeFormData,
+          referralCode: ReferralCode || "",
+          requireFullKyc,
+        }),
+      };
+      console.log("[PAYMENT][JOIN] CREATE ORDER PAYLOAD", JSON.stringify(joinOrderPayload, null, 2));
 
       const result = await payWithRazorpay({
         token, newJoin: true,
-        body: { REGNO: regNo, GROUPCODE: groupCode, AMOUNT: Number(amount), NMDATA: nmData, SCHEMEDETAILS: nmData.schemeCollectInsert },
+        body: joinOrderPayload,
         orderDetails: {
           amount: Number(amount), payType: "ONLINE",
           customer: { name: defaultName, contact: defaultContact, regNo, groupCode },
@@ -339,6 +362,27 @@ const AddNewMember = () => {
   );
 
   const renderStep = () => {
+    if (kycControlError) {
+      return (
+        <View style={styles.processingContainer}>
+          <Text style={styles.processingSubText}>{kycControlError}</Text>
+          <TouchableOpacity onPress={() => setKycControlAttempt((attempt) => attempt + 1)}>
+            <Text style={styles.processingText}>Retry</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleBack}>
+            <Text style={styles.processingSubText}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+    if (requireFullKyc === null) {
+      return (
+        <View style={styles.processingContainer}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+          <Text style={styles.processingSubText}>Loading joining requirements...</Text>
+        </View>
+      );
+    }
     if (paymentCompleted) return null;
     if (processingPayment) return renderProcessingPayment();
 
@@ -346,6 +390,7 @@ const AddNewMember = () => {
       case 1:
         return (
           <MemberDetailsPage
+            requireFullKyc={requireFullKyc}
             onNext={handleNextStep}
             onBack={handleBack}
             onSchemeSelect={handleSchemeSelection}

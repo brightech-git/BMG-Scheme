@@ -176,6 +176,7 @@ const MemberDetailsPage = ({
   setValidationErrors,
   initialSchemeId,
   initialSchemeName,
+  requireFullKyc = true,
 }) => {
   // Refs
   const scrollViewRef = useRef(null);
@@ -289,36 +290,9 @@ const MemberDetailsPage = ({
           return;
         }
 
-        const hasBasicKYC = data.contactNumber && data.email && data.username;
-        const hasFullKYC = data.dateOfBirth && data.pincode && data.address1;
-
-        if (!hasBasicKYC) {
-          Alert.alert(
-            "KYC Required",
-            "Please complete your KYC registration to proceed.",
-            [
-              {
-                text: "Complete KYC",
-                onPress: () => {
-                  navigation.navigate("UserRegisterForm", {
-                    userId: data.id,
-                    prefillData: {
-                      username: data.username,
-                      email: data.email,
-                      contactNumber: data.contactNumber,
-                    },
-                  });
-                },
-              },
-            ],
-          );
-          setApiLoading(false);
-          return;
-        }
-
         setUserData(data);
 
-        if (hasFullKYC) {
+        {
           const addressParts = parseAddress(data.address1, data.address2);
 
           const updatedForm = {
@@ -726,6 +700,14 @@ const MemberDetailsPage = ({
     const nameErr = validateName(d.name || "");
     if (nameErr) errors.name = nameErr;
 
+    if (!requireFullKyc) {
+      const mobileErr = validateMobile(d.mobile || "");
+      if (mobileErr) errors.mobile = mobileErr;
+      const emailErr = d.email?.trim() ? validateEmail(d.email.trim()) : "Email is required";
+      if (emailErr) errors.email = emailErr;
+      return errors;
+    }
+
     // Date of Birth
     const dobErr = validateDOB(d.dateOfBirth || "");
     if (dobErr) errors.dateOfBirth = dobErr;
@@ -809,14 +791,14 @@ const MemberDetailsPage = ({
     if (aadhaarErr) errors.aadharNumber = aadhaarErr;
 
     return errors;
-  }, []);
+  }, [requireFullKyc]);
 
   const handleNext = useCallback(() => {
     const errors = validate(formData);
     setValidationErrors(errors);
 
     if (Object.keys(errors).length === 0 && selectedScheme.id) {
-      const transformedData = {
+      const transformedData = requireFullKyc ? {
         title: "Mr",
         initial: getInitial(formData.name),
         pName: formData.name.trim(),
@@ -873,6 +855,12 @@ const MemberDetailsPage = ({
         apiUsername: userData?.username,
         apiEmail: userData?.email,
         apiContactNumber: userData?.contactNumber,
+      } : {
+        pName: formData.name.trim(),
+        email: formData.email.trim(),
+        mobile: formData.mobile,
+        selectedSchemeId: selectedScheme.id,
+        selectedSchemeName: selectedScheme.name,
       };
 
       if (onNext && typeof onNext === "function") {
@@ -902,6 +890,7 @@ const MemberDetailsPage = ({
   }, [
     formData,
     validate,
+    requireFullKyc,
     selectedScheme,
     userData,
     setValidationErrors,
@@ -1047,7 +1036,7 @@ const MemberDetailsPage = ({
           <TouchableOpacity onPress={onBack} style={styles.backBtn}>
             <MaterialIcons name="arrow-back" size={24} color={COLORS.white} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Confirm Your KYC Details</Text>
+          <Text style={styles.headerTitle}>{requireFullKyc ? "Confirm Your KYC Details" : "Confirm Your Details"}</Text>
           <Text style={styles.headerSubtitle}>To Join Our Schemes</Text>
           <TouchableOpacity onPress={clearSavedData} style={styles.clearBtn}>
             <MaterialIcons name="delete" size={22} color={COLORS.white} />
@@ -1069,13 +1058,14 @@ const MemberDetailsPage = ({
               ref={(ref) => (inputRefs.current.name = ref)}
               placeholder="Enter Name"
               placeholderTextColor={COLORS.inputPlaceholder}
-              editable={!userData?.username}
+              editable={true}
             />
             {validationErrors.name && (
               <Text style={styles.errorText}>{validationErrors.name}</Text>
             )}
           </View>
 
+          {requireFullKyc && (<>
           {/* Date of Birth */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Date of Birth *</Text>
@@ -1186,13 +1176,15 @@ const MemberDetailsPage = ({
             </View>
           )}
 
+          </>)}
+
           {/* Mobile Number */}
           {renderInput(
             "mobile",
             "Mobile Number",
             handleMobile,
             true,
-            !userData?.contactNumber,
+            false,
           )}
 
           {/* Email */}
@@ -1200,11 +1192,12 @@ const MemberDetailsPage = ({
             "email",
             "Email",
             null,
-            !userData?.email,
-            !userData?.email,
+            !requireFullKyc || !userData?.email,
+            true,
           )}
         </View>
 
+        {requireFullKyc && (<>
         {/* Aadhaar Section */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Aadhaar Details</Text>
@@ -1216,7 +1209,7 @@ const MemberDetailsPage = ({
             true,
           )}
           {formData.aadharNumber && !validateAadhaar(formData.aadharNumber) && (
-            <Text style={styles.successText}>✓ Aadhaar verified</Text>
+            <Text style={styles.successText}>✓>Valid Aadhaar number</Text>
           )}
         </View>
 
@@ -1295,6 +1288,8 @@ const MemberDetailsPage = ({
             ) : null}
           </View>
         </View>
+
+        </>)}
 
         {/* Confirm Button */}
         <TouchableOpacity

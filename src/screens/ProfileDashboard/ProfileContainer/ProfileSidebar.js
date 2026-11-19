@@ -35,6 +35,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import memberPhotoService from "../../../services/UserProfileService";
 import { API_BASE_URL } from "../../../Config/API";
+import { fetch } from "expo/fetch";
+import { readJsonResponse } from "../../../utils/ApiResponse";
 
 const { COLORS, SIZES, FONTS, moderateScale } = theme;
 const { width, height } = Dimensions.get("window");
@@ -86,6 +88,7 @@ const DrawerMenu = ({ isVisible, onClose }) => {
   const profileOpacity = useRef(new Animated.Value(0)).current;
   const settingsAnim = useRef(new Animated.Value(0)).current;
   const abortControllerRef = useRef(null);
+  const drawerWasVisibleRef = useRef(false);
 
   // Memoized values
   const activeRoute = useMemo(() => route.name, [route.name]);
@@ -97,13 +100,17 @@ const DrawerMenu = ({ isVisible, onClose }) => {
     if (loading) return;
 
     setLoading(true);
+    const controller = new AbortController();
 
     try {
       abortControllerRef.current?.abort();
-      abortControllerRef.current = new AbortController();
-      const { signal } = abortControllerRef.current;
+      abortControllerRef.current = controller;
+      const { signal } = controller;
 
-      const userId = await AsyncStorage.getItem("userId");
+      const [userId, token] = await Promise.all([
+        AsyncStorage.getItem("userId"),
+        AsyncStorage.getItem("authToken"),
+      ]);
       if (!userId) {
         console.error("No user ID found");
         setLoading(false);
@@ -112,13 +119,18 @@ const DrawerMenu = ({ isVisible, onClose }) => {
 
       const response = await fetch(`${API_BASE_URL}/user/${userId}`, {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token.replace(/^Bearer\s+/i, "").trim()}` } : {}),
+        },
         signal,
       });
 
-      if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-
-      const apiUserData = await response.json();
+      const result = await readJsonResponse(response, "Profile refresh");
+      const apiUserData = result?.data || result;
+      if (!apiUserData || typeof apiUserData !== "object" || Array.isArray(apiUserData) || !apiUserData.id) {
+        throw new Error("Profile refresh: server returned no user profile.");
+      }
       const storedProfilePic = await AsyncStorage.getItem("userProfilePicture");
 
       const mergedData = {
@@ -136,11 +148,11 @@ const DrawerMenu = ({ isVisible, onClose }) => {
         await AsyncStorage.setItem("userProfilePicture", storedProfilePic);
       }
     } catch (error) {
-      if (error.name === 'AbortError') {
+      if (controller.signal.aborted || error.name === 'AbortError') {
         return;
       }
 
-      console.error("Fetch user data error:", error);
+      console.warn("Profile refresh failed; keeping cached data:", error.message);
 
       // Fallback to stored data
       try {
@@ -150,7 +162,7 @@ const DrawerMenu = ({ isVisible, onClose }) => {
         console.error("Storage fallback error:", storageError);
       }
 
-      if (error.name !== "AbortError") {
+      if (isVisible && error.name !== "AbortError") {
         Alert.alert(
           "Network Error",
           "Unable to fetch updated user data. Using cached data.",
@@ -160,10 +172,11 @@ const DrawerMenu = ({ isVisible, onClose }) => {
     } finally {
       setLoading(false);
     }
-  }, [loading]);
+  }, [loading, isVisible]);
 
   // Initial data fetch
   useEffect(() => {
+    let initialFetchTimer;
     const fetchInitialData = async () => {
       try {
         const storedData = await getUserData();
@@ -176,7 +189,7 @@ const DrawerMenu = ({ isVisible, onClose }) => {
           }
 
           // Debounced API fetch
-          setTimeout(fetchUserDataFromAPI, 500);
+          initialFetchTimer = setTimeout(fetchUserDataFromAPI, 500);
         }
       } catch (error) {
         console.error("Error fetching initial user data:", error);
@@ -186,6 +199,7 @@ const DrawerMenu = ({ isVisible, onClose }) => {
     fetchInitialData();
 
     return () => {
+      clearTimeout(initialFetchTimer);
       abortControllerRef.current?.abort();
     };
   }, []);
@@ -196,10 +210,14 @@ const DrawerMenu = ({ isVisible, onClose }) => {
 
   // Drawer open/close effects
   useEffect(() => {
+    // A hidden Modal has no mounted native views to animate on first render.
+    if (!isVisible && !drawerWasVisibleRef.current) return;
+    drawerWasVisibleRef.current = isVisible;
+    let animation;
     if (isVisible) {
       fetchUserDataFromAPI();
 
-      Animated.parallel([
+      animation = Animated.parallel([
         Animated.timing(slideAnim, {
           toValue: 0,
           duration: ANIMATION_DURATION.drawer,
@@ -211,7 +229,7 @@ const DrawerMenu = ({ isVisible, onClose }) => {
           useNativeDriver: true,
         }),
         Animated.stagger(70, [
-          Animated.parallel([
+          animation = Animated.parallel([
             Animated.timing(profileY, {
               toValue: 0,
               duration: ANIMATION_DURATION.profile,
@@ -224,9 +242,10 @@ const DrawerMenu = ({ isVisible, onClose }) => {
             }),
           ]),
         ]),
-      ]).start();
+      ]);
+      animation.start();
     } else {
-      Animated.parallel([
+      animation = Animated.parallel([
         Animated.timing(slideAnim, {
           toValue: DRAWER_WIDTH,
           duration: 300,
@@ -242,17 +261,23 @@ const DrawerMenu = ({ isVisible, onClose }) => {
           duration: 120,
           useNativeDriver: true,
         }),
-      ]).start(() => setShowSettings(false));
+      ]);
+      animation.start(({ finished }) => {
+        if (finished) setShowSettings(false);
+      });
     }
+    return () => animation?.stop();
   }, [isVisible]);
 
   // Settings submenu animation
   useEffect(() => {
-    Animated.timing(settingsAnim, {
+    const animation = Animated.timing(settingsAnim, {
       toValue: showSettings ? 1 : 0,
       duration: 200,
       useNativeDriver: false,
-    }).start();
+    });
+    animation.start();
+    return () => animation.stop();
   }, [showSettings]);
 
   // Version check on mount

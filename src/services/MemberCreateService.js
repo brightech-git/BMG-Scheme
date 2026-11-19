@@ -20,6 +20,7 @@ export const buildMemberCreateBody = ({
   referralCode = "",
   paymentResponse = null,
   cashPayment = false,
+  requireFullKyc = true,
 }) => {
   if (!memberData) throw new Error("No member data available");
 
@@ -28,6 +29,18 @@ export const buildMemberCreateBody = ({
   }
   if (!memberData.mobile || memberData.mobile.length < 10) {
     throw new Error("Valid mobile number is required");
+  }
+  if (!requireFullKyc) {
+    return {
+      newMember: {
+        pName: memberData.pName.trim(),
+        email: memberData.email || "",
+        mobile: memberData.mobile,
+      },
+      createSchemeSummary: { schemeId: numericSchemeId, groupCode },
+      schemeCollectInsert: { amount: Number(schemeFormData.amount) },
+      referralCode: referralCode || "",
+    };
   }
   const aadhaarValue = memberData.idProofNo || memberData.aadharNumber || "";
   if (!aadhaarValue || aadhaarValue.replace(/[\s-X]/g, "").length < 4) {
@@ -78,6 +91,7 @@ export const buildMemberCreateBody = ({
 
     nomineeMobileVerified: memberData.nomineeMobileVerified !== undefined ? memberData.nomineeMobileVerified : !!memberData.mobile2,
     nomineeAadhaarVerified: memberData.nomineeAadhaarVerified !== undefined ? memberData.nomineeAadhaarVerified : false,
+    nomineeAadhaarNumber: memberData.nomineeAadhaarNumber || "",
 
     upDateTime: nowDateTime,
     userId: "999",

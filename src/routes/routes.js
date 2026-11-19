@@ -5,6 +5,7 @@ import { createStackNavigator } from "@react-navigation/stack";
 import * as Screen from "../screens";
 import SplashScreen from "../screens/Splashscreen/SplashScreen";
 import ForceUpdateScreen from "../screens/ForceUpdate/ForceUpdateScreen";
+import KycUpdate from "../screens/Buy/KycUpdate";
 import { checkForAppUpdate } from "../utils/VersionChecker";
 
 
@@ -26,6 +27,7 @@ function Drawer() {
       <NavigationStack.Screen name="GoldPlanScreen" component={Screen.GoldPlanScreen} />
       <NavigationStack.Screen name="KnowMore" component={Screen.KnowMore} />
       <NavigationStack.Screen name="Buy" component={Screen.Buy} />
+      <NavigationStack.Screen name="KycUpdate" component={KycUpdate} />
       <NavigationStack.Screen name="EditingProfile" component={Screen.EditingProfile} />
       <NavigationStack.Screen name="PaymentHistory" component={Screen.PaymentHistory} />
       <NavigationStack.Screen name="MainPageWithYouTube" component={Screen.MainPageWithYouTube} />

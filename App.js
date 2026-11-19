@@ -70,15 +70,14 @@ export default function App() {
 
         const response = await getAppStatus();
         setAppStatus(response);
-        // Maintenance gate temporarily disabled.
-        // setAppEnabled(response?.enabled ?? false);
-        setAppEnabled(true);
+        setAppEnabled(response?.enabled === true);
         setDevMessage(response?.message ?? "");
 
       } catch (error) {
         console.error("Initialization error:", error);
-        // setAppEnabled(false);
-        setAppEnabled(true);
+        setDevMessage("Unable to check app availability. Please check your connection and reopen the app.");
+        setAppEnabled(false);
+        setFontsLoaded(true);
       }
     };
     initApp();

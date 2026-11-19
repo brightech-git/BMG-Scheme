@@ -28,6 +28,8 @@ import { COLORS, SIZES, FONTS, SHADOWS } from "../../utils/AppTheme";
 import CommonHeader from "../../components/CommonHeader/CommonHeader";
 import { insertSchemeCollection } from "../../services/InstallmentUpdateService";
 import { getAllSchemes } from "../../services/SchemeNameService";
+import { getKycControlText } from "../../services/JoinKycService";
+import { getMemberKycStatus, getMemberPersonalId, getMemberPersonalInfo, isInstallmentKycDue, isMemberKycComplete } from "../../services/MemberKycService";
 
 // -----------------------------
 // API Functions
@@ -90,6 +92,7 @@ const BuyPage = () => {
   const isMountedRef = useRef(true);
   const retryPaymentRef = useRef(() => {}); // will be set to a safe retry fn
   const handleBuyRef = useRef(null); // to hold current handleBuy function
+  const buyInFlightRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -234,7 +237,7 @@ const BuyPage = () => {
   const buildSchemeData = useCallback(() => {
     const schemeInfo = productData?.schemeSummary || {};
     const installment =
-      parseInt(schemeInfo?.schemaSummaryTransBalance?.insPaid?.toString() || "0") + 1 || 1;
+      parseInt((productData?.schemaSummaryTransBalance?.insPaid ?? schemeInfo?.schemaSummaryTransBalance?.insPaid ?? 0).toString(), 10) + 1;
 
     return {
       schemeId: Number(schemeInfo.schemeId),
@@ -307,7 +310,7 @@ const BuyPage = () => {
   // Handle Buy (main)
   // -----------------------------
   const handleBuy = useCallback(async () => {
-    if (loading) return; // guard against double taps / duplicate submissions
+    if (loading || buyInFlightRef.current) return;
 
     if (
       productInfo.weightLedger === "N" &&
@@ -321,9 +324,26 @@ const BuyPage = () => {
       return;
     }
 
+    buyInFlightRef.current = true;
     setLoading(true);
 
     try {
+      const schemeData = buildSchemeData();
+      const ctlText = await getKycControlText();
+      if (isInstallmentKycDue(ctlText, schemeData.installment)) {
+        const personalId = getMemberPersonalId(productData);
+        const kycStatus = await getMemberKycStatus(personalId);
+        if (!isMemberKycComplete(kycStatus)) {
+          navigation.navigate("KycUpdate", {
+            personalId,
+            personalInfo: getMemberPersonalInfo(productData),
+            memberName: kycStatus.PNAME || productInfo.defaultName,
+            memberMobile: kycStatus.MOBILE || productInfo.defaultContact,
+            installment: schemeData.installment,
+          });
+          return;
+        }
+      }
       if (payType === "CASH") {
         await insertCashPayment();
         return;
@@ -337,7 +357,6 @@ const BuyPage = () => {
         return;
       }
 
-      const schemeData = buildSchemeData();
       if (!productInfo.defaultRegNo || !productInfo.defaultGroupCode) {
         throw new Error("Missing scheme account details.");
       }
@@ -394,6 +413,7 @@ const BuyPage = () => {
         ]
       );
     } finally {
+      buyInFlightRef.current = false;
       if (isMountedRef.current) setLoading(false);
     }
   }, [

@@ -343,10 +343,25 @@ const BuyPage = () => {
       }
       const paymentAmount = Number(amount || productInfo.defaultAmount);
       if (!Number.isFinite(paymentAmount) || paymentAmount <= 0) throw new Error("Invalid payment amount.");
+      if (!Number.isInteger(schemeData.schemeId) || schemeData.schemeId <= 0) {
+        throw new Error("Missing or invalid scheme ID. Please reopen your scheme and try again.");
+      }
+      const installmentOrderPayload = {
+        REGNO: String(productInfo.defaultRegNo),
+        GROUPCODE: productInfo.defaultGroupCode,
+        AMOUNT: paymentAmount,
+        SCHEMEDETAILS: {
+          groupCode: productInfo.defaultGroupCode,
+          regNo: String(productInfo.defaultRegNo),
+          amount: String(paymentAmount),
+          installment: String(schemeData.installment),
+          schemeId: schemeData.schemeId,
+        },
+      };
+      console.log("[PAYMENT][INSTALLMENT] CREATE ORDER PAYLOAD", JSON.stringify(installmentOrderPayload, null, 2));
       const result = await payWithRazorpay({
         token, newJoin: false,
-        body: { REGNO: productInfo.defaultRegNo, GROUPCODE: productInfo.defaultGroupCode,
-          AMOUNT: paymentAmount, SCHEMEDETAILS: { ...schemeData, amount: String(paymentAmount) } },
+        body: installmentOrderPayload,
         orderDetails: { amount: paymentAmount, payType: "ONLINE",
           customer: { name: productInfo.defaultName, contact: productInfo.defaultContact,
             regNo: productInfo.defaultRegNo, groupCode: productInfo.defaultGroupCode },

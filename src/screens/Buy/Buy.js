@@ -18,7 +18,6 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  Modal,
 } from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -86,7 +85,6 @@ const BuyPage = () => {
   const [amountError, setAmountError] = useState("");
   const [fetchingPaymentType, setFetchingPaymentType] = useState(true);
   const [payTypeResponse, setPayTypeResponse] = useState(null);
-  const [showPaymentDropdown, setShowPaymentDropdown] = useState(false);
 
   // refs
   const isMountedRef = useRef(true);
@@ -513,72 +511,6 @@ const BuyPage = () => {
       flex: 1.2,
       textAlign: "right",
     },
-    paymentDropdownContainer: { marginTop: SIZES.margin.md },
-    dropdownLabel: {
-      ...FONTS.bodyMedium,
-      color: COLORS.textSecondary,
-      marginBottom: SIZES.margin.xs,
-    },
-    dropdownButton: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      backgroundColor: currentPaymentStyle.bgColor,
-      borderRadius: SIZES.radius.md,
-      paddingHorizontal: SIZES.padding.md,
-      borderWidth: 1.5,
-      borderColor: currentPaymentStyle.borderColor,
-      height: SIZES.input.height,
-    },
-    dropdownButtonContent: {
-      flexDirection: "row",
-      alignItems: "center",
-      flex: 1,
-    },
-    dropdownIcon: { fontSize: SIZES.icon.md, marginRight: SIZES.margin.sm },
-    dropdownText: {
-      ...FONTS.bodyMedium,
-      color: currentPaymentStyle.textColor,
-      fontSize: SIZES.font.md,
-    },
-    dropdownArrow: {
-      fontSize: SIZES.font.md,
-      color: currentPaymentStyle.textColor,
-    },
-    modalOverlay: {
-      flex: 1,
-      backgroundColor: COLORS.overlay,
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    modalContent: {
-      backgroundColor: COLORS.white,
-      borderRadius: SIZES.radius.lg,
-      padding: SIZES.padding.lg,
-      width: "85%",
-      maxHeight: "70%",
-      ...SHADOWS.lg,
-    },
-    modalHeader: {
-      ...FONTS.h5,
-      color: COLORS.textPrimary,
-      marginBottom: SIZES.margin.md,
-      textAlign: "center",
-    },
-    paymentOption: {
-      flexDirection: "row",
-      alignItems: "center",
-      padding: SIZES.padding.md,
-      borderRadius: SIZES.radius.md,
-      marginBottom: SIZES.margin.sm,
-      borderWidth: 1.5,
-      height: SIZES.button.lg,
-    },
-    paymentOptionIcon: {
-      fontSize: SIZES.icon.lg,
-      marginRight: SIZES.margin.md,
-    },
-    paymentOptionText: { ...FONTS.bodyMedium },
     amountSection: {
       backgroundColor: COLORS.white,
       borderRadius: SIZES.radius.lg,
@@ -729,26 +661,6 @@ const BuyPage = () => {
               </View>
             </View>
 
-            {/* Payment Type Dropdown */}
-            <View style={styles.paymentDropdownContainer}>
-              <Text style={styles.dropdownLabel}>Payment Method</Text>
-              <TouchableOpacity
-                style={styles.dropdownButton}
-                onPress={() => setShowPaymentDropdown(true)}
-                disabled={fetchingPaymentType || loading}
-                activeOpacity={0.7}
-              >
-                <View style={styles.dropdownButtonContent}>
-                  <Text style={styles.dropdownIcon}>
-                    {currentPaymentStyle.icon}
-                  </Text>
-                  <Text style={styles.dropdownText}>
-                    {fetchingPaymentType ? "Loading..." : payType}
-                  </Text>
-                </View>
-                <Text style={styles.dropdownArrow}>▼</Text>
-              </TouchableOpacity>
-            </View>
           </View>
 
           {/* Amount Section */}
@@ -849,63 +761,6 @@ const BuyPage = () => {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* Payment Type Selection Modal */}
-      <Modal
-        visible={showPaymentDropdown}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setShowPaymentDropdown(false)}
-      >
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => setShowPaymentDropdown(false)}
-        >
-          <View style={styles.modalContent}>
-            <Text style={styles.modalHeader}>Select Payment Method</Text>
-            {payTypeResponse &&
-              payTypeResponse.map((item) => {
-                const style = getPaymentTypeStyle(item.NAME);
-                const isSelected = payType === item.NAME;
-                return (
-                  <TouchableOpacity
-                    key={item.NAME}
-                    style={[
-                      styles.paymentOption,
-                      {
-                        backgroundColor: isSelected
-                          ? style.bgColor
-                          : COLORS.backgroundSecondary,
-                        borderColor: isSelected
-                          ? style.borderColor
-                          : COLORS.border,
-                      },
-                    ]}
-                    onPress={() => {
-                      setPayType(item.NAME);
-                      setShowPaymentDropdown(false);
-                    }}
-                    activeOpacity={0.7}
-                  >
-                    <Text style={styles.paymentOptionIcon}>{style.icon}</Text>
-                    <Text
-                      style={[
-                        styles.paymentOptionText,
-                        {
-                          color: isSelected
-                            ? style.textColor
-                            : COLORS.textPrimary,
-                        },
-                      ]}
-                    >
-                      {item.NAME}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-          </View>
-        </TouchableOpacity>
-      </Modal>
     </View>
   );
 };

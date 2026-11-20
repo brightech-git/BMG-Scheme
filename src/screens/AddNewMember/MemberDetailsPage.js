@@ -134,6 +134,12 @@ export const getInitial = (name) => {
   return name.trim().charAt(0).toUpperCase();
 };
 
+export const hasVerifiedJoinAadhaar = (value, details, status) => {
+  const normalize = (text) => String(text || "").replace(/[\s-]/g, "").toUpperCase();
+  return status === "completed" && !!details?.maskedAadhaar &&
+    normalize(value) === normalize(details.maskedAadhaar);
+};
+
 const INITIAL_FORM = {
   name: "",
   mobile: "",
@@ -177,6 +183,10 @@ const MemberDetailsPage = ({
   initialSchemeId,
   initialSchemeName,
   requireFullKyc = true,
+  requireDigiLocker = true,
+  joinKycStatus = "pending",
+  joinKycDetails = null,
+  onVerifyJoinKyc,
 }) => {
   // Refs
   const scrollViewRef = useRef(null);
@@ -201,6 +211,25 @@ const MemberDetailsPage = ({
   const [userData, setUserData] = useState(null);
   const [apiLoading, setApiLoading] = useState(true);
   const [userId, setUserId] = useState(null);
+
+  useEffect(() => {
+    if (!requireFullKyc || joinKycStatus !== "completed" || !joinKycDetails || apiLoading) return;
+    const updates = {};
+    for (const field of ["name", "dateOfBirth", "doorNo", "street", "area", "pincode", "city", "state"]) {
+      if (joinKycDetails[field]) updates[field] = joinKycDetails[field];
+    }
+    if (joinKycDetails.maskedAadhaar) updates.aadharNumber = joinKycDetails.maskedAadhaar;
+    setFormData((previous) => ({ ...previous, ...updates }));
+    setValidationErrors((previous) => {
+      const next = { ...previous };
+      for (const field of Object.keys(updates)) delete next[field];
+      return next;
+    });
+    if (/^\d{4}-\d{2}-\d{2}$/.test(joinKycDetails.dateOfBirth || "")) {
+      const [year, month, day] = joinKycDetails.dateOfBirth.split("-");
+      setSelectedDate({ year, month, day });
+    }
+  }, [requireFullKyc, joinKycStatus, joinKycDetails, apiLoading, setValidationErrors]);
 
   useEffect(() => {
     (async () => {
@@ -787,13 +816,19 @@ const MemberDetailsPage = ({
       if (panErr) errors.panNumber = panErr;
     }
 
-    const aadhaarErr = validateAadhaar(d.aadharNumber || "");
-    if (aadhaarErr) errors.aadharNumber = aadhaarErr;
+    if (!hasVerifiedJoinAadhaar(d.aadharNumber, joinKycDetails, joinKycStatus)) {
+      const aadhaarErr = validateAadhaar(d.aadharNumber || "");
+      if (aadhaarErr) errors.aadharNumber = aadhaarErr;
+    }
 
     return errors;
-  }, [requireFullKyc]);
+  }, [requireFullKyc, joinKycDetails, joinKycStatus]);
 
   const handleNext = useCallback(() => {
+    if (requireDigiLocker && joinKycStatus !== "completed") {
+      Alert.alert("KYC Pending", "Please complete DigiLocker verification before continuing.");
+      return;
+    }
     const errors = validate(formData);
     setValidationErrors(errors);
 
@@ -843,11 +878,11 @@ const MemberDetailsPage = ({
         selectedSchemeName: selectedScheme.name,
 
         mobileVerified: true,
-        aadhaarVerified: false,
+        aadhaarVerified: hasVerifiedJoinAadhaar(formData.aadharNumber, joinKycDetails, joinKycStatus),
         nomineeMobileVerified: !!formData.mobile2,
         nomineeAadhaarVerified: false,
 
-        aadhaarMasked: getMaskedAadhaar(
+        aadhaarMasked: hasVerifiedJoinAadhaar(formData.aadharNumber, joinKycDetails, joinKycStatus) ? joinKycDetails.maskedAadhaar : getMaskedAadhaar(
           formData.aadharNumber.replace(/\s/g, ""),
         ),
 
@@ -895,6 +930,9 @@ const MemberDetailsPage = ({
     userData,
     setValidationErrors,
     onNext,
+    joinKycStatus,
+    requireDigiLocker,
+    joinKycDetails,
   ]);
 
   const clearSavedData = useCallback(async () => {
@@ -1206,11 +1244,13 @@ const MemberDetailsPage = ({
             "Aadhaar Number",
             handleAadhar,
             true,
-            true,
+            !hasVerifiedJoinAadhaar(formData.aadharNumber, joinKycDetails, joinKycStatus),
           )}
-          {formData.aadharNumber && !validateAadhaar(formData.aadharNumber) && (
-            <Text style={styles.successText}>✓>Valid Aadhaar number</Text>
-          )}
+          {hasVerifiedJoinAadhaar(formData.aadharNumber, joinKycDetails, joinKycStatus) ? (
+            <Text style={styles.successText}>Aadhaar verified with DigiLocker</Text>
+          ) : formData.aadharNumber && !validateAadhaar(formData.aadharNumber) ? (
+            <Text style={styles.successText}>Valid Aadhaar number</Text>
+          ) : null}
         </View>
 
         {/* Address Section */}
@@ -1292,13 +1332,25 @@ const MemberDetailsPage = ({
         </>)}
 
         {/* Confirm Button */}
+        {requireDigiLocker && <View style={styles.section}>
+          <Text style={styles.sectionTitle}>DigiLocker KYC</Text>
+          <Text style={joinKycStatus === "completed" ? styles.successText : styles.optionalNote}>
+            {joinKycStatus === "completed" ? "KYC Verified" : joinKycStatus === "checking" ? "Checking KYC status..." : "KYC Not Verified"}
+          </Text>
+          {joinKycStatus === "checking" && <ActivityIndicator color={COLORS.primary} />}
+          {joinKycStatus !== "completed" && (
+            <TouchableOpacity style={styles.confirmBtn} onPress={onVerifyJoinKyc} disabled={joinKycStatus === "checking"} accessibilityRole="button">
+              <Text style={styles.confirmText}>Complete KYC with DigiLocker</Text>
+            </TouchableOpacity>
+          )}
+        </View>}
         <TouchableOpacity
           style={[
             styles.confirmBtn,
-            (loading || !selectedScheme.id) && styles.confirmBtnDisabled,
+            (loading || !selectedScheme.id || (requireDigiLocker && joinKycStatus !== "completed")) && styles.confirmBtnDisabled,
           ]}
           onPress={handleNext}
-          disabled={loading || !selectedScheme.id}
+          disabled={loading || !selectedScheme.id || (requireDigiLocker && joinKycStatus !== "completed")}
         >
           {loading ? (
             <ActivityIndicator size="small" color={COLORS.white} />

@@ -1,7 +1,7 @@
 import { payWithRazorpay } from "../../services/RazorpayService";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { View, Alert, StyleSheet, ActivityIndicator, Text, TouchableOpacity } from "react-native";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import appTheme from "../../utils/Theme";
 import MemberDetailsPage from "./MemberDetailsPage";
 import SchemeDetailsPage from "./SchemeDetailsPage";
@@ -11,7 +11,8 @@ import smsService from "../../services/SMSService";
 import { sendJoinSchemeNotification } from "../../services/CommonNotificationService";
 import { getAppliedReferralStatus } from "../../services/ReferalService";
 import { buildMemberCreateBody, createMember } from "../../services/MemberCreateService";
-import { getJoinKycRequirement } from "../../services/JoinKycService";
+import { getJoinDigiLockerRequirement, getJoinKycRequirement } from "../../services/JoinKycService";
+import { createJoinDigiLocker, verifyJoinDigiLocker } from "../../services/JoinDigiLockerService";
 
 const { COLORS } = appTheme;
 
@@ -64,14 +65,56 @@ const AddNewMember = () => {
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [ReferralCode, setReferralCode] = useState(null);
   const [requireFullKyc, setRequireFullKyc] = useState(null);
+  const [requireDigiLocker, setRequireDigiLocker] = useState(null);
   const [kycControlError, setKycControlError] = useState("");
   const [kycControlAttempt, setKycControlAttempt] = useState(0);
+  const [joinSession, setJoinSession] = useState(() => `${Date.now()}_${Math.random().toString(36).slice(2)}`);
+  const [joinKyc, setJoinKyc] = useState({ status: "pending", sessionId: "" });
+  const joinSessionId = `${joinSession}:${selectedScheme.id || ""}`;
+  const returnedSession = route.params?.joinDigiLocker?.sessionId;
+  const returnedVerificationId = route.params?.joinDigiLocker?.verificationId;
+  const joinKycCompleted = joinKyc.status === "completed" && joinKyc.sessionId === joinSessionId;
+  const joinKycReady = requireDigiLocker === false || joinKycCompleted;
+  const openingDigiLocker = useRef(false);
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    if (requireDigiLocker !== true || returnedSession !== joinSessionId || !returnedVerificationId) return;
+    setJoinKyc({ status: "checking", sessionId: joinSessionId });
+    verifyJoinDigiLocker(returnedVerificationId, { includeDetails: requireFullKyc === true }).then((result) => {
+      if (active) setJoinKyc({ status: result.verified ? "completed" : "pending", sessionId: joinSessionId, details: result.details || null });
+    }).catch(() => {
+      if (active) setJoinKyc({ status: "pending", sessionId: joinSessionId });
+    });
+    return () => { active = false; };
+  }, [returnedSession, returnedVerificationId, joinSessionId, requireFullKyc, requireDigiLocker]));
+
+  const openJoinDigiLocker = async () => {
+    if (requireDigiLocker !== true) return;
+    if (openingDigiLocker.current) return;
+    openingDigiLocker.current = true;
+    setJoinKyc({ status: "checking", sessionId: joinSessionId });
+    try {
+      const verification = await createJoinDigiLocker();
+      navigation.setParams({ joinDigiLocker: { sessionId: joinSessionId, verificationId: verification.verificationId } });
+      setJoinKyc({ status: "pending", sessionId: joinSessionId });
+      navigation.navigate("JoinDigiLocker", { sessionId: joinSessionId, returnKey: route.key, verification, includeDetails: requireFullKyc === true });
+    } catch (error) {
+      setJoinKyc({ status: "pending", sessionId: joinSessionId });
+      Alert.alert("Unable to Open DigiLocker", error.message || "Please try again.");
+    } finally {
+      openingDigiLocker.current = false;
+    }
+  };
 
   useEffect(() => {
     let active = true;
     setKycControlError("");
-    getJoinKycRequirement().then((required) => {
-      if (active) setRequireFullKyc(required);
+    Promise.all([getJoinKycRequirement(), getJoinDigiLockerRequirement()]).then(([fullKyc, digiLocker]) => {
+      if (active) {
+        setRequireFullKyc(fullKyc);
+        setRequireDigiLocker(digiLocker);
+      }
     }).catch((error) => {
       if (active) setKycControlError(error.message || "Unable to load joining requirements.");
     });
@@ -177,6 +220,10 @@ const AddNewMember = () => {
   };
 
   const handleNextStep = (memberFormData = {}) => {
+    if (!joinKycReady) {
+      Alert.alert("KYC Pending", "Please complete DigiLocker verification before continuing.");
+      return;
+    }
     setTransformedMemberData(memberFormData);
     if (memberFormData.selectedSchemeId) {
       const numericId = Number(memberFormData.selectedSchemeId);
@@ -186,6 +233,8 @@ const AddNewMember = () => {
   };
 
   const resetFormFields = () => {
+    setJoinSession(`${Date.now()}_${Math.random().toString(36).slice(2)}`);
+    setJoinKyc({ status: "pending", sessionId: "" });
     setTransformedMemberData(null);
     setSelectedScheme({
       id: routeSchemeId ? Number(routeSchemeId) : null,
@@ -233,6 +282,11 @@ const AddNewMember = () => {
 
   const handleSubmit = async (schemeFormData) => {
     if (isSubmitting || isProcessingPayment) return;
+    if (!joinKycReady) {
+      setCurrentStep(1);
+      Alert.alert("KYC Pending", "Please complete DigiLocker verification before payment.");
+      return;
+    }
     const numericSchemeId = selectedScheme.id;
     if (!numericSchemeId || isNaN(numericSchemeId)) { Alert.alert("Error", "Please select a valid scheme."); return; }
     if (!schemeFormData.amount || parseFloat(schemeFormData.amount) <= 0) { Alert.alert("Error", "Please enter a valid amount."); return; }
@@ -375,7 +429,7 @@ const AddNewMember = () => {
         </View>
       );
     }
-    if (requireFullKyc === null) {
+    if (requireFullKyc === null || requireDigiLocker === null) {
       return (
         <View style={styles.processingContainer}>
           <ActivityIndicator size="large" color={COLORS.primary} />
@@ -390,6 +444,10 @@ const AddNewMember = () => {
       case 1:
         return (
           <MemberDetailsPage
+            joinKycStatus={joinKyc.sessionId === joinSessionId ? joinKyc.status : "pending"}
+            joinKycDetails={requireDigiLocker && joinKyc.sessionId === joinSessionId ? joinKyc.details : null}
+            requireDigiLocker={requireDigiLocker}
+            onVerifyJoinKyc={openJoinDigiLocker}
             requireFullKyc={requireFullKyc}
             onNext={handleNextStep}
             onBack={handleBack}

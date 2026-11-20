@@ -70,13 +70,15 @@ export default function App() {
 
         const response = await getAppStatus();
         setAppStatus(response);
-        setAppEnabled(response?.enabled === true);
+        // Maintenance temporarily disabled; retain status for version checks.
+        // setAppEnabled(response?.enabled === true);
+        setAppEnabled(true);
         setDevMessage(response?.message ?? "");
 
       } catch (error) {
         console.error("Initialization error:", error);
         setDevMessage("Unable to check app availability. Please check your connection and reopen the app.");
-        setAppEnabled(false);
+        setAppEnabled(true);
         setFontsLoaded(true);
       }
     };

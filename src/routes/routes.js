@@ -6,6 +6,7 @@ import * as Screen from "../screens";
 import SplashScreen from "../screens/Splashscreen/SplashScreen";
 import ForceUpdateScreen from "../screens/ForceUpdate/ForceUpdateScreen";
 import KycUpdate from "../screens/Buy/KycUpdate";
+import JoinDigiLocker from "../screens/AddNewMember/JoinDigiLocker";
 import { checkForAppUpdate } from "../utils/VersionChecker";
 
 
@@ -24,6 +25,7 @@ function Drawer() {
       <NavigationStack.Screen name="PrivacyPolicy" component={Screen.PrivacyPolicyPage} />
       <NavigationStack.Screen name="TermsandCondition" component={Screen.TermsConditionsPage} />
       <NavigationStack.Screen name="AddNewMember" component={Screen.AddNewMember} />
+      <NavigationStack.Screen name="JoinDigiLocker" component={JoinDigiLocker} />
       <NavigationStack.Screen name="GoldPlanScreen" component={Screen.GoldPlanScreen} />
       <NavigationStack.Screen name="KnowMore" component={Screen.KnowMore} />
       <NavigationStack.Screen name="Buy" component={Screen.Buy} />

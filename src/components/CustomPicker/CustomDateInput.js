@@ -34,6 +34,7 @@ const DateOfBirthInput = ({
       }
       return dateString;
     } catch (e) {
+      if (e?.code === "SESSION_EXPIRED") return;
       return dateString;
     }
   };

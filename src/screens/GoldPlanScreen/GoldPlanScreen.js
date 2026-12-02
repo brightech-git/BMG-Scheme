@@ -36,6 +36,7 @@ function GoldPlanScreen() {
 
         setSchemes(formattedSchemes);
       } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
         console.error("Failed to load schemes:", error);
       } finally {
         setLoading(false);

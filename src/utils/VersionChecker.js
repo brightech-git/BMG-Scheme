@@ -1,6 +1,7 @@
 import * as Application from "expo-application";
 import { Platform } from "react-native";
 import { getAppStatus } from "../services/DevelopmentService";
+import { ENABLE_VERSION_CHECK } from "../Config/AppChecks";
 
 const parseVersion = (value) => {
   if (typeof value !== "string" || !/^\d+(\.\d+)*$/.test(value.trim())) return null;
@@ -9,6 +10,7 @@ const parseVersion = (value) => {
 
 // Startup supplies its status response; other callers fetch fresh API metadata.
 export const checkForAppUpdate = async (appStatus) => {
+  if (!ENABLE_VERSION_CHECK) return null;
   if (Platform.OS !== "android") return null;
   const status = appStatus ?? await getAppStatus();
   console.log("App version check:", {

@@ -1,4 +1,4 @@
-import { fetch } from "expo/fetch";
+import { expoApiFetch as fetch } from "../utils/ApiFetch";
 import { readJsonResponse } from "../utils/ApiResponse";
 
 export const parsePostalAreas = (result) => {

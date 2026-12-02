@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "../Config/API";
-import { fetch } from "expo/fetch";
+import { expoApiFetch as fetch } from "../utils/ApiFetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { readJsonResponse } from "../utils/ApiResponse";
 
@@ -26,6 +26,7 @@ class NotificationService {
         message: "Fetched successfully",
       };
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("Error fetching notifications:", error);
       return {
         code: 500,
@@ -68,6 +69,7 @@ class NotificationService {
         message: "Unread count fetched successfully",
       };
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.warn("Unread count refresh failed:", error.message);
       return {
         code: 500,
@@ -110,6 +112,7 @@ class NotificationService {
         message: "All notifications marked as read",
       };
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("Error marking all as read:", error);
       return {
         code: 500,
@@ -151,6 +154,7 @@ class NotificationService {
         message: "Notification marked as read",
       };
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("Error marking as read:", error);
       return {
         code: 500,
@@ -189,6 +193,7 @@ class NotificationService {
         message: "Notification deleted successfully",
       };
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("Error deleting notification:", error);
       throw error;
     }
@@ -223,6 +228,7 @@ class NotificationService {
         message: "All notifications deleted successfully",
       };
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("Error deleting all notifications:", error);
       throw error;
     }
@@ -278,6 +284,7 @@ class NotificationService {
         message: "Notification stats fetched successfully"
       };
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("Error getting notification stats:", error);
       return {
         code: 500,

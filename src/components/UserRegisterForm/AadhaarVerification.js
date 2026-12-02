@@ -116,6 +116,7 @@ const AadhaarVerificationScreen = () => {
         Alert.alert("Verification Failed", errorMsg);
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Verification error:", error);
       const errorMsg = error.message || "Network error. Please try again.";
       setError(errorMsg);

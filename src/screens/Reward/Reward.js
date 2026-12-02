@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import {
   View,
@@ -64,6 +65,7 @@ const ReferralScreen = () => {
         setTransactions([]);
       }
     } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
       console.error("Error loading referral data:", err);
       setError(err.message || "An error occurred while loading data");
     } finally {
@@ -88,6 +90,7 @@ const ReferralScreen = () => {
         title: "Join BMG Scheme",
       });
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       Alert.alert("Error", "Failed to share referral link");
     }
   }, [referralData]);

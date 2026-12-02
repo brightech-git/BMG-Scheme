@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useState } from 'react';
 import {
   SafeAreaView,
@@ -56,6 +57,7 @@ function DeleteAccount() {
                 Alert.alert('Deletion Failed', result.message || 'Failed to delete account. Please try again.');
               }
             } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
               console.error('Error deleting account:', error);
               Alert.alert('Error', 'Failed to delete account. Please check your connection and try again.');
             } finally {

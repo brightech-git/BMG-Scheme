@@ -136,6 +136,7 @@ function VerifyMpinScreen({ navigation }) {
       setTimeout(() => navigation.replace("Drawer"), 800);
 
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       setShowError(true);
       triggerShake();
       setMpin(Array(4).fill(""));

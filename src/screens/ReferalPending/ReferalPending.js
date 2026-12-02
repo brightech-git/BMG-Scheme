@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
@@ -58,6 +59,7 @@ const ReferralPending = () => {
       const hasSeenTip = await AsyncStorage.getItem('hasSeenReferralTip');
       setShowHelpTip(!hasSeenTip);
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error('Error checking first time:', error);
     }
   };
@@ -71,6 +73,7 @@ const ReferralPending = () => {
         await fetchAllReferrals(userId);
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error('Error loading data:', error);
       Alert.alert('Error', 'Failed to load data. Please try again.');
     } finally {
@@ -243,6 +246,7 @@ const ReferralPending = () => {
       }));
 
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error('Error fetching all referrals:', error);
       // Try to load cached data
       await loadCachedData();
@@ -263,6 +267,7 @@ const ReferralPending = () => {
         }
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error('Error loading cached data:', error);
     }
   };
@@ -339,6 +344,7 @@ const ReferralPending = () => {
         title: 'Refer & Earn with BMG Scheme',
       });
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error('Error sharing:', error);
       Alert.alert('Error', 'Failed to share referral link');
     }

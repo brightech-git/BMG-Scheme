@@ -139,6 +139,7 @@ const MpinScreen = ({ navigation }) => {
         navigation.replace("Drawer");
       }, 1000);
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("MPIN creation error:", error);
       showToast(error?.message || "Failed to create MPIN. Please try again.");
     } finally {

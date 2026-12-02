@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useEffect, useState, useCallback } from "react";
 import {
   View,
@@ -48,6 +49,7 @@ const ReferralShareScreen = () => {
           setLoading(false);
         }
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error("Error loading userId:", error);
         Alert.alert("Error", "Failed to load user data");
         setLoading(false);
@@ -84,6 +86,7 @@ const ReferralShareScreen = () => {
         });
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error fetching referral data:", error);
       Alert.alert(
         "Connection Error",
@@ -125,6 +128,7 @@ const ReferralShareScreen = () => {
         title: 'BMG Jewellery Referral',
       });
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       Alert.alert("Error", "Failed to open share options");
     }
   };
@@ -156,6 +160,7 @@ const ReferralShareScreen = () => {
         );
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       Alert.alert("Error", "Unable to open WhatsApp");
     }
   };
@@ -170,6 +175,7 @@ const ReferralShareScreen = () => {
       await Clipboard.setString(referralCode);
       Alert.alert("Copied!", "Referral code copied to clipboard");
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       Alert.alert("Error", "Failed to copy referral code");
     }
   };
@@ -184,6 +190,7 @@ const ReferralShareScreen = () => {
       await Clipboard.setString(referralLink);
       Alert.alert("Copied!", "Referral link copied to clipboard");
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       Alert.alert("Error", "Failed to copy referral link");
     }
   };
@@ -193,6 +200,7 @@ const ReferralShareScreen = () => {
       await Clipboard.setString(PLAY_STORE_LINK);
       Alert.alert("Copied!", "Play Store link copied to clipboard");
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       Alert.alert("Error", "Failed to copy Play Store link");
     }
   };

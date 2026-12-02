@@ -40,6 +40,7 @@ const OnboardingScreen = ({ navigation }) => {
       const data = await bannerService.getBanners();
       setBanners([...data].reverse());
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       setBanners([...fallbackBanners].reverse());
     } finally {
       setLoading(false);
@@ -70,6 +71,7 @@ const OnboardingScreen = ({ navigation }) => {
     try {
       await AsyncStorage.setItem("hasSeenOnboarding", "true");
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error saving onboarding status:", error);
     }
     navigation.replace("LoginPage");

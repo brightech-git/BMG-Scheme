@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 import { API_BASE_URL_OLD } from "../Config/API";
 
 export const companyDetails = {
@@ -13,6 +14,7 @@ export const companyDetails = {
 
     return data;
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("Error fetching scheme banners:", error);
       throw error;
     }

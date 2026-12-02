@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -57,6 +58,7 @@ const AmountScheme = ({
 
         setAmounts(formattedAmounts);
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error("Error fetching amounts:", error);
         setAmounts([]);
         Alert.alert(
@@ -115,6 +117,7 @@ const AmountScheme = ({
         throw new Error("Failed to fetch amounts");
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error re-fetching amounts:", error);
       Alert.alert(
         "Retry Failed", 

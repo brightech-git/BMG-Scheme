@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, {
   useState,
   useEffect,
@@ -346,6 +347,7 @@ const MemberDetailsPage = ({
           }
         }
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error("Error fetching user data:", error);
 
         if (error.message.includes("Network request failed")) {
@@ -420,6 +422,7 @@ const MemberDetailsPage = ({
           JSON.stringify(userDataToSave),
         );
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error("Save error:", error);
       }
     };
@@ -503,6 +506,7 @@ const MemberDetailsPage = ({
           });
         }
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error("Load error:", error);
       }
     };
@@ -526,6 +530,7 @@ const MemberDetailsPage = ({
           JSON.stringify(dataToSave),
         );
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error("Save error:", error);
       }
     };
@@ -591,6 +596,7 @@ const MemberDetailsPage = ({
           setFormData((prev) => ({ ...prev, city: "", state: "" }));
         }
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error("Pincode fetch error:", error);
       }
     };
@@ -913,6 +919,7 @@ const MemberDetailsPage = ({
           inputRefs.current[firstError]?.focus?.();
         });
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         // Ignore focus errors for read-only fields
       }
     }
@@ -969,6 +976,7 @@ const MemberDetailsPage = ({
 
       Alert.alert("Cleared", "All form data has been reset.");
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Clear data error:", error);
       Alert.alert("Error", "Failed to clear data");
     }

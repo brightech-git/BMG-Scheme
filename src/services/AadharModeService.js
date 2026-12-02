@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 
 import { API_BASE_URL_OLD } from "../Config/API";
 
@@ -21,6 +22,7 @@ export const getAadhaarMode = async () => {
 
     return result; // "AADHAR"
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("❌ Aadhaar Mode API Error:", error);
     throw error;
   }

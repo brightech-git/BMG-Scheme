@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useState, useEffect, useRef } from "react";
 import {
   View,
@@ -177,6 +178,7 @@ export default function EmailFormPage() {
         setIsSubmitting(false);
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("API Error:", error);
       showToast("Network Error", "Unable to connect to the server. Please check your connection.", "error");
       setIsSubmitting(false);

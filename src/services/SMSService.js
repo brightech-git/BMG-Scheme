@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 import { API_BASE_URL } from "../Config/API";
 
 const smsService = {
@@ -103,6 +104,7 @@ const smsService = {
           return data;
         }
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
         console.error(`❌ Network error on attempt ${attempt}:`, error.message);
         lastError = error;
       }

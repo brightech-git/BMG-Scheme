@@ -2,14 +2,17 @@ import React, { useEffect, useRef, useState } from "react";
 import { AppState, StatusBar } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SafeAreaView } from "react-native-safe-area-context";
-import FlashMessage from "react-native-flash-message";
+import FlashMessage, { showMessage } from "react-native-flash-message";
 import AppContainer from "./src/routes/routes";
 import DevelopmentScreen from "./src/screens/Splashscreen/DevelopmentScreen";
 import SplashScreen from "./src/screens/Splashscreen/SplashScreen";
 import { colors } from "./src/utils/colors";
 import useFonts from "./src/utils/Fonts";
 import { getAppStatus } from "./src/services/DevelopmentService";
+import { ENABLE_MAINTENANCE_CHECK, ENABLE_VERSION_CHECK } from "./src/Config/AppChecks";
 import "react-native-gesture-handler";
+import { registerSessionRedirect } from "./src/utils/SessionManager";
+import { startTokenExpiryMonitor } from "./src/utils/TokenExpiry";
 import {
   listenForNotifications,
   removeNotificationListeners,
@@ -25,6 +28,15 @@ export default function App() {
   const [devMessage, setDevMessage] = useState("");
   const navigationRef = useRef(null);
   const listenersRef = useRef(null);
+
+  useEffect(() => registerSessionRedirect(() => {
+    if (!navigationRef.current?.isReady()) return false;
+    navigationRef.current.resetRoot({ index: 0, routes: [{ name: "LoginPage" }] });
+    showMessage({ message: "Session expired", description: "Please log in again.", type: "warning" });
+    return true;
+  }), []);
+
+  useEffect(() => startTokenExpiryMonitor(), []);
 
   useEffect(() => {
     if (!fontsLoaded || appEnabled !== true) return;
@@ -68,15 +80,15 @@ export default function App() {
         await useFonts();
         setFontsLoaded(true);
 
-        const response = await getAppStatus();
+        const response = ENABLE_MAINTENANCE_CHECK || ENABLE_VERSION_CHECK ? await getAppStatus() : null;
         setAppStatus(response);
-        setAppEnabled(response?.enabled === true);
+        setAppEnabled(!ENABLE_MAINTENANCE_CHECK || response?.enabled === true);
         setDevMessage(response?.message ?? "");
 
       } catch (error) {
         console.error("Initialization error:", error);
         setDevMessage("Unable to check app availability. Please check your connection and reopen the app.");
-        setAppEnabled(false);
+        setAppEnabled(!ENABLE_MAINTENANCE_CHECK);
         setFontsLoaded(true);
       }
     };

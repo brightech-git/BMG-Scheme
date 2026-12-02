@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import { payWithRazorpay } from "../../services/RazorpayService";
 // screens/BuyPage.js
 import React, {
@@ -193,6 +194,7 @@ const BuyPage = () => {
           ]);
         }
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         if (!isMountedRef.current) return;
         Alert.alert("Error", "Failed to authenticate. Please try again.");
       }
@@ -218,6 +220,7 @@ const BuyPage = () => {
         setPayTypeResponse(json);
         setPayType(json[0].NAME);
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       } finally {
         if (active) setFetchingPaymentType(false);
       }
@@ -283,6 +286,7 @@ const BuyPage = () => {
         paymentType: "installment",
       });
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       // Navigate to PaymentFailure for cash payment errors too
       navigation.navigate("PaymentFailure", {
         orderDetails: {
@@ -390,6 +394,7 @@ const BuyPage = () => {
         isCashPayment: false, isInstallmentPayment: true, paymentType: "installment",
       });
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       if (error.cancelled) {
         Alert.alert("Payment Cancelled", "Checkout was closed. Check payment history if money was deducted.");
         return;
@@ -405,6 +410,7 @@ const BuyPage = () => {
               try {
                 (handleBuyRef.current || (() => {}))();
               } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
               }
             },
           },
@@ -436,6 +442,7 @@ const BuyPage = () => {
       try {
         handleBuyRef.current && handleBuyRef.current();
       } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
       }
     };
   }, [handleBuy]);

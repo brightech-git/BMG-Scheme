@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useState, useEffect, useRef } from "react";
 import {
   View,
@@ -153,6 +154,7 @@ const OtpModal = ({ visible, onClose, onVerified, showToast }) => {
           clearTimeout(autoOtpTimeout);
         }
       } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
         console.error("Cleanup SMS listener error:", e);
       }
     };
@@ -189,6 +191,7 @@ const OtpModal = ({ visible, onClose, onVerified, showToast }) => {
         setShowFullScreenLoader(false);
       }
     } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
       console.error("❌ SMS listener init error:", e);
       setWaitingForOtp(false);
       setShowFullScreenLoader(false);
@@ -251,6 +254,7 @@ const OtpModal = ({ visible, onClose, onVerified, showToast }) => {
           stopListener && stopListener();
           removeListener();
         } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
         }
 
         // Auto-verify after a short delay
@@ -348,6 +352,7 @@ const OtpModal = ({ visible, onClose, onVerified, showToast }) => {
         showToast("Failed to send OTP");
       }
     } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
       console.error("❌ OTP send error:", err);
       setOtpMessage("Network error. Please check your connection.");
       shakeAnimation();
@@ -415,6 +420,7 @@ const OtpModal = ({ visible, onClose, onVerified, showToast }) => {
         showToast("Failed to resend OTP");
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("❌ Resend OTP error:", error);
       showToast("Error resending OTP");
     } finally {
@@ -457,6 +463,7 @@ const OtpModal = ({ visible, onClose, onVerified, showToast }) => {
           stopListener && stopListener();
           removeListener();
         } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
         }
 
         if (autoOtpTimeout) {
@@ -471,6 +478,7 @@ const OtpModal = ({ visible, onClose, onVerified, showToast }) => {
         setShowFullScreenLoader(false);
       }
     } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
       console.error("❌ Verification error:", err);
       setOtpMessage("Verification failed. Please try again.");
       shakeAnimation();
@@ -494,6 +502,7 @@ const OtpModal = ({ visible, onClose, onVerified, showToast }) => {
       stopListener && stopListener();
       removeListener();
     } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
     }
 
     if (autoOtpTimeout) {
@@ -519,6 +528,7 @@ const OtpModal = ({ visible, onClose, onVerified, showToast }) => {
         stopListener && stopListener();
         removeListener();
       } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
       }
     }
   };

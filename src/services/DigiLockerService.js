@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 // services/DigiLockerService.js
 import { API_BASE_URL } from "../Config/API";
 
@@ -61,6 +62,7 @@ class DigiLockerService {
         throw new Error(result.message || result.error || 'Failed to create verification URL');
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error('Create verification URL error:', error);
       return {
         success: false,
@@ -108,6 +110,7 @@ class DigiLockerService {
         throw new Error(result.message || result.error || 'Failed to check status');
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error('Check status error:', error);
       return {
         success: false,
@@ -145,6 +148,7 @@ class DigiLockerService {
         throw new Error(result.message || result.error || 'Failed to fetch Aadhaar document');
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error('Get Aadhaar document error:', error);
       return {
         success: false,
@@ -226,6 +230,7 @@ class DigiLockerService {
     return verificationData;
 
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error('Complete verification error:', error);
     return {
       success: false,
@@ -290,6 +295,7 @@ formatAddress(splitAddress) {
         message: 'Please open DigiLocker to verify Aadhaar'
       };
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error('Verify Aadhaar error:', error);
       return {
         success: false,

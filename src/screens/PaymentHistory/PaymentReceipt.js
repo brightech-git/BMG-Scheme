@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import * as Print from "expo-print";
 import * as FileSystem from "expo-file-system/legacy";
 import { Asset } from "expo-asset";
@@ -88,6 +89,7 @@ class PaymentReceiptPDF {
 
         return companyData;
       } catch (fetchError) {
+    if (fetchError?.code === "SESSION_EXPIRED") return;
         clearTimeout(timeoutId);
 
         if (fetchError.name === "AbortError") {
@@ -97,6 +99,7 @@ class PaymentReceiptPDF {
         throw fetchError;
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("❌ getCompanyData Error:", {
         message: error.message,
         stack: error.stack,
@@ -170,10 +173,12 @@ class PaymentReceiptPDF {
         const json = JSON.parse(text);
         return { success: response.ok, status: response.status, data: json };
       } catch (parseError) {
+    if (parseError?.code === "SESSION_EXPIRED") return;
         console.error("❌ JSON Parse Error:", parseError);
         return { success: false, status: response.status, rawText: text };
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("❌ Test Failed:", error);
       return { success: false, error: error.message };
     }
@@ -203,6 +208,7 @@ class PaymentReceiptPDF {
         throw new Error("Storage permission not granted");
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("getDirectoryUri Error:", error);
       throw error;
     }
@@ -219,6 +225,7 @@ class PaymentReceiptPDF {
     try {
       await asset.downloadAsync();
     } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
       // Asset might already be available
     }
 
@@ -234,6 +241,7 @@ class PaymentReceiptPDF {
         encoding: FileSystem.EncodingType.Base64,
       });
     } catch (readErr) {
+    if (readErr?.code === "SESSION_EXPIRED") return;
       return await this.handleAssetFallback(sourceUri, asset);
     }
   }
@@ -248,11 +256,13 @@ class PaymentReceiptPDF {
         encoding: FileSystem.EncodingType.Base64,
       });
     } catch (copyErr) {
+    if (copyErr?.code === "SESSION_EXPIRED") return;
       try {
         const response = await fetch(sourceUri);
         const buffer = await response.arrayBuffer();
         return this.arrayBufferToBase64(buffer);
       } catch (fetchErr) {
+    if (fetchErr?.code === "SESSION_EXPIRED") return;
         console.error("assetToBase64: all fallbacks failed", {
           copyErr,
           fetchErr,
@@ -413,6 +423,7 @@ class PaymentReceiptPDF {
         },
       };
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error extracting data:", error);
       throw new Error("Invalid response structure");
     }
@@ -751,6 +762,7 @@ class PaymentReceiptPDF {
 
       return { success: true, fileName, uri };
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("❌ PDF Generation Error:", {
         message: error.message,
         stack: error.stack,
@@ -770,6 +782,7 @@ class PaymentReceiptPDF {
       }
       return result;
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("❌ Share PDF Error:", error);
       return { success: false, error: error.message };
     }

@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 import { API_BASE_URL } from "../Config/API";
 
 const API_URL = `${API_BASE_URL}/redemption`;
@@ -21,6 +22,7 @@ export const sendRedemption = async (redemptionData) => {
 
     return responseData;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("Fetch Error:", error.message);
     throw error;
   }

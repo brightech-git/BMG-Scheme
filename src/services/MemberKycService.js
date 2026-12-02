@@ -1,4 +1,4 @@
-import { fetch } from "expo/fetch";
+import { expoApiFetch as fetch } from "../utils/ApiFetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL_OLD } from "../Config/API";
 import { readJsonResponse } from "../utils/ApiResponse";
@@ -47,6 +47,7 @@ const memberKycRequest = async (personalId, path, method = "GET", body) => {
     }
     return result?.data ?? result;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     if (controller.signal.aborted) throw new Error("KYC request timed out. Please try again.");
     throw error;
   } finally {

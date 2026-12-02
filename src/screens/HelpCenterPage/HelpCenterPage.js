@@ -35,6 +35,7 @@ function HelpCenterPage() {
         const data = await companyDetails.getCompanyDetails();
         setCompanyInfo(data?.message?.[0]);
       } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
         console.error("Error fetching company details:", error);
       }
     })();

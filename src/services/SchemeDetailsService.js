@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 import { API_BASE_URL_OLD } from "../Config/API";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -25,6 +26,7 @@ export const getPhoneDetails = async (userPhoneNumber) => {
     const data = await response.json();
     return data;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("❌ Error fetching phone details:", error);
     throw error;
   }

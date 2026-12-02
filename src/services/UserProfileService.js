@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 // memberPhotoService.js
 import { API_BASE_URL } from "../Config/API";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -57,6 +58,7 @@ const memberPhotoService = {
 
       return data;
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("Upload Photo Error:", error);
       throw error;
     }
@@ -95,6 +97,7 @@ const memberPhotoService = {
 
       return data;
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("Delete Photo Error:", error);
       throw error;
     }

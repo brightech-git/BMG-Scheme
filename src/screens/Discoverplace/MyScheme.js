@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useEffect, useState, useCallback } from "react";
 import {
   View,
@@ -70,6 +71,7 @@ const fetchRemainingDays = useCallback(async (schemeId, joinDate) => {
     return data.remainingDays || 0;
 
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
     console.error(`❌ Error in fetchRemainingDays:`, error.message || error);
     return 0; // Return 0 on error
   }
@@ -100,6 +102,7 @@ const fetchRemainingDays = useCallback(async (schemeId, joinDate) => {
       setSchemeRules(rulesMap);
       return rulesMap;
     } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
       console.error("Error fetching scheme rules:", err);
       return {};
     }
@@ -141,6 +144,7 @@ const fetchRemainingDays = useCallback(async (schemeId, joinDate) => {
             apiResult,
           };
         } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
           return {
             product,
             apiResult: null,
@@ -164,6 +168,7 @@ const fetchRemainingDays = useCallback(async (schemeId, joinDate) => {
 
       return updatedProducts;
     } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
       console.error("❌ Error in fetchRemainingDaysForProducts:", err);
       // Return products without remaining days update on error
       return products.map(product => ({
@@ -281,6 +286,7 @@ const fetchRemainingDays = useCallback(async (schemeId, joinDate) => {
       setProductData(productsWithRemainingDays);
       setError(null);
     } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
       console.error("❌ Error fetching data:", err);
       setError(`Failed to fetch data: ${err.message}`);
     } finally {

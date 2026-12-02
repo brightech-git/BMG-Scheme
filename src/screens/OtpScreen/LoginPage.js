@@ -122,6 +122,7 @@ function LoginPage({ route }) {
       if (!idToken) throw new Error("No ID token from Google");
       await handleSocialAuthentication(idToken, "google");
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       handleGoogleSignInError(error);
     } finally {
       setSocialLoading(false);
@@ -147,6 +148,7 @@ function LoginPage({ route }) {
       if (!idToken) throw new Error("No identity token from Apple");
       await handleSocialAuthentication(idToken, "apple");
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       if (error.code === "ERR_REQUEST_CANCELED") return;
       showToast(error.message || "Apple sign-in failed");
     } finally {
@@ -191,6 +193,7 @@ function LoginPage({ route }) {
         showToast(response.error || `${provider === "apple" ? "Apple" : "Google"} authentication failed`);
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       showToast("Authentication failed. Please try again.");
     }
   };
@@ -239,6 +242,7 @@ function LoginPage({ route }) {
         }));
       }
     } catch (err) {
+      if (err?.code === "SESSION_EXPIRED") return;
       showToast(err.message || "Network error");
       setErrors((prev) => ({
         ...prev,

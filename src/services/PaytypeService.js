@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 import { API_BASE_URL_OLD } from "../Config/API";
 
 export const getTranTypes = async () => {

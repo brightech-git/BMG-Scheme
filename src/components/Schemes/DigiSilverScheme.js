@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
@@ -52,6 +53,7 @@ const DigiSilverScheme = ({
       if (!rate || isNaN(rate)) throw new Error("Invalid rate received");
       setSilverRate(rate);
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error fetching silver rate:", error);
       setSilverRate(null);
       setSilverRateError(true);

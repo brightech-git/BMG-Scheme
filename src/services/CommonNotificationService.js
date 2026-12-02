@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 // 📌 Function to send "Join Scheme" notification
 import { API_BASE_URL } from "../Config/API";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -102,6 +103,7 @@ export async function sendJoinSchemeNotification(schemeId, amount, schemeName) {
 
     return data;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("Error sending notification:", error);
 
     showMessage({

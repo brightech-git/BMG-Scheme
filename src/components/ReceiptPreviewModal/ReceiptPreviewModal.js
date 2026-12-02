@@ -84,6 +84,7 @@ const ReceiptPreviewModal = ({
         PaymentReceiptPDF.extractDataFromResponse(responseData);
       setPreviewData(extractedData);
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error preparing preview data:", error);
       Alert.alert("Error", "Failed to load receipt data");
     } finally {
@@ -108,6 +109,7 @@ const ReceiptPreviewModal = ({
 
       onClose();
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Download error:", error);
       Alert.alert("Error", "Failed to download receipt");
     } finally {
@@ -123,6 +125,7 @@ const ReceiptPreviewModal = ({
       setCompanyData(freshData);
       Alert.alert("Success", "Company data refreshed from API");
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Refresh error:", error);
       Alert.alert("Error", "Failed to refresh company data");
     } finally {

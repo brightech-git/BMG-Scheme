@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import { payWithRazorpay } from "../../services/RazorpayService";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { View, Alert, StyleSheet, ActivityIndicator, Text, TouchableOpacity } from "react-native";
@@ -25,6 +26,7 @@ const getAllSchemes = async () => {
     if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
     return await response.json();
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
     throw error;
   }
 };
@@ -100,6 +102,7 @@ const AddNewMember = () => {
       setJoinKyc({ status: "pending", sessionId: joinSessionId });
       navigation.navigate("JoinDigiLocker", { sessionId: joinSessionId, returnKey: route.key, verification, includeDetails: requireFullKyc === true });
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       setJoinKyc({ status: "pending", sessionId: joinSessionId });
       Alert.alert("Unable to Open DigiLocker", error.message || "Please try again.");
     } finally {
@@ -161,6 +164,7 @@ const AddNewMember = () => {
         }
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       Alert.alert("Error", "Failed to fetch schemes. Please try again.");
     } finally {
       setIsFetchingSchemes(false);
@@ -198,6 +202,7 @@ const AddNewMember = () => {
         }));
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       Alert.alert("Error", "Failed to fetch scheme details. Please try again.");
     } finally {
       setIsFetchingSchemeOptions(false);
@@ -271,11 +276,13 @@ const AddNewMember = () => {
         getSchemeName(numericSchemeId), schemeFormData.amount,
         new Date().toISOString().slice(0, 10), "BMG JEWELLERS PVT LTD"
       );
-    } catch (smsError) {}
+    } catch (smsError) {
+    if (smsError?.code === "SESSION_EXPIRED") return;}
 
     try {
       await sendJoinSchemeNotification(numericSchemeId, parseFloat(schemeFormData.amount), getSchemeName(numericSchemeId));
-    } catch (notifErr) {}
+    } catch (notifErr) {
+    if (notifErr?.code === "SESSION_EXPIRED") return;}
 
     return true;
   };
@@ -331,6 +338,7 @@ const AddNewMember = () => {
         [{ text: "OK", onPress: () => { resetFormFields(); navigation.navigate("MainLanding"); } }]
       );
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       let errorMessage = "Failed to create member. Please try again.";
       if (error.message.includes("mobile")) errorMessage = "Mobile number validation failed.";
       else if (error.message.includes("Aadhaar")) errorMessage = "Aadhaar number validation failed.";
@@ -397,6 +405,7 @@ const AddNewMember = () => {
         ...result, status: "SUCCESS", isCashPayment: false, isInstallmentPayment: false, paymentType: "join",
       });
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       Alert.alert(
         error.cancelled ? "Payment Cancelled" : "Payment Error",
         error.message || "Failed to process payment. Please try again.",

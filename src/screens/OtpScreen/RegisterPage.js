@@ -108,6 +108,7 @@ function RegisterPage({ navigation }) {
         }
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error getting app hash:", error);
     }
   }, []);
@@ -175,6 +176,7 @@ function RegisterPage({ navigation }) {
       if (!idToken) throw new Error("No ID token from Google");
       await handleSocialAuthentication(idToken, "google");
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Google Sign-In Error:", error);
       handleGoogleSignInError(error);
     } finally {
@@ -211,6 +213,7 @@ function RegisterPage({ navigation }) {
       if (!idToken) throw new Error("No identity token from Apple");
       await handleSocialAuthentication(idToken, "apple");
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       if (error.code === "ERR_REQUEST_CANCELED") return;
       showToast(error.message || "Apple sign-in failed");
     } finally {
@@ -239,6 +242,7 @@ function RegisterPage({ navigation }) {
         showToast(response.error || `${provider === "apple" ? "Apple" : "Google"} authentication failed`);
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Social authentication error:", error);
       showToast("Authentication failed. Please try again.");
     }
@@ -316,6 +320,7 @@ function RegisterPage({ navigation }) {
         handleRegistrationError(res.error, res.details);
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("🚨 Registration error:", error);
       console.error("🚨 Error response:", error.response?.data);
       showToast("Registration failed. Please try again.");

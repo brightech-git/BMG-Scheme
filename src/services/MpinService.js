@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 import { getAuthToken } from "../utils/AsynchStorageHelper";
 import { API_BASE_URL_2 } from "../Config/API";
 
@@ -15,6 +16,7 @@ const getHeaders = async () => {
       Authorization: token ,
     };
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("❌ Error fetching headers:", error);
     return { "Content-Type": "application/json" };
   }
@@ -65,6 +67,7 @@ export const createMpinApi = async (mpin) => {
 
     return result;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("❌ Create MPIN API Error:", error);
     throw error;
   }
@@ -82,8 +85,12 @@ export const verifyMpinApi = async (mpin) => {
       { method: "POST", headers }
     );
     const result = await parseResponse(response);
+    if (!response.ok) {
+      throw new Error(typeof result === "string" ? result : result?.message || "Unable to verify MPIN");
+    }
     return result;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("❌ Verify MPIN API Error:", error);
     throw error;
   }
@@ -105,7 +112,7 @@ export const resetMpinApi = async (newMpin) => {
     const result = await parseResponse(response);
 
     // Token expired or unauthorized
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401) {
       throw new Error("SESSION_EXPIRED");
     }
 
@@ -115,6 +122,7 @@ export const resetMpinApi = async (newMpin) => {
     }
     return result;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("❌ Reset MPIN API Error:", error);
     throw error;
   }
@@ -147,7 +155,7 @@ export const resetMpinWithOldApi = async (oldMpin, newMpin) => {
     }
 
     // Token expired or unauthorized
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401) {
       throw new Error("SESSION_EXPIRED");
     }
 
@@ -168,6 +176,7 @@ export const resetMpinWithOldApi = async (oldMpin, newMpin) => {
     return result;
 
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("❌ Reset MPIN API Error:", error);
     throw error;
   }
@@ -193,6 +202,7 @@ export const incrementFailedAttemptsApi = async (contactNumber) => {
     if (!response.ok) throw new Error(result?.message || result || "Failed to increment attempts");
     return result;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("❌ Increment Failed Attempts API Error:", error);
     throw error;
   }
@@ -218,6 +228,7 @@ export const resetFailedAttemptsApi = async (contactNumber) => {
     if (!response.ok) throw new Error(result?.message || result || "Failed to reset attempts");
     return result;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("❌ Reset Failed Attempts API Error:", error);
     throw error;
   }

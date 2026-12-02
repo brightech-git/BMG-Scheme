@@ -70,6 +70,7 @@ const PaymentDetailScreen = ({ navigation, route }) => {
         schemeData,
       });
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("PDF Generation Error:", error);
       Alert.alert("Error", "Failed to create PDF");
     }

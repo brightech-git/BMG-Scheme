@@ -37,6 +37,7 @@ export default function KycAddressFields({ kind, form, errors, saving, updateFie
         const existing = areas.find((area) => area.area === latestForm.current[keys.area]);
         if (existing) updateAddress(kind, existing);
       } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
         if (active) setLookup({ pin, areas: [], loading: false, error: controller.signal.aborted ? "PIN code lookup timed out. Please retry." : error.message });
       } finally {
         clearTimeout(timeout);

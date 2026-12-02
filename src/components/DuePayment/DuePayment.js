@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -34,6 +35,7 @@ const SchemeDetailsScreen = ({ route }) => {
       setUserPhoneNumber(phone);
       return phone;
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error fetching phone from AsyncStorage:", error);
       Alert.alert("Error", "Failed to load user information");
       return null;
@@ -62,6 +64,7 @@ const SchemeDetailsScreen = ({ route }) => {
       setSchemeRules(rulesMap);
       return rulesMap;
     } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
       console.error("Error fetching scheme rules:", err);
       return {};
     }
@@ -217,6 +220,7 @@ const SchemeDetailsScreen = ({ route }) => {
       if (processedSchemes.length > 0) {
       }
     } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
       console.error("Error fetching schemes:", err);
       setError(err.message || "Failed to fetch scheme details");
       Alert.alert(

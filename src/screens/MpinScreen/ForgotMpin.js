@@ -143,6 +143,7 @@ function ResetMpinScreen({ navigation }) {
       showToast("MPIN reset successfully!");
       setTimeout(() => navigation.replace("Drawer"), 1000);
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("MPIN reset error:", error);
       showToast("Failed to reset MPIN. Please try again.");
     } finally {

@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import { useState, useEffect, useRef } from "react";
 import { Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
@@ -85,6 +86,7 @@ export const useUserProfile = () => {
 
       return null;
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error parsing address:", error);
       return null;
     }
@@ -94,6 +96,7 @@ export const useUserProfile = () => {
     try {
       await updateUserData(newData);
     } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
       console.error("❌ Failed to merge user data:", e);
     }
   };
@@ -118,6 +121,7 @@ export const useUserProfile = () => {
         }
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Failed to load user data", error);
     }
   };
@@ -146,6 +150,7 @@ export const useUserProfile = () => {
         setFormData(userService.getInitialFormState(mergedData));
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error fetching user data:", error);
 
       // Fall back to local data
@@ -421,6 +426,7 @@ export const useUserProfile = () => {
 
       updateState({ pendingAadhaarVerification: false });
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Verification error:", error);
       Alert.alert("Error", "Failed to start verification. Please try again.");
       updateState({
@@ -512,6 +518,7 @@ export const useUserProfile = () => {
         };
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Pincode fetch error:", error);
 
       let errorMessage = "Network error. Please try again.";
@@ -620,6 +627,7 @@ export const useUserProfile = () => {
               };
             }
           } catch (pincodeError) {
+    if (pincodeError?.code === "SESSION_EXPIRED") return;
             console.error("Failed to fetch pincode details:", pincodeError);
             cityStateFromPincode = {
               city: addressData?.city || formData.city,
@@ -710,10 +718,12 @@ export const useUserProfile = () => {
               try {
                 await fetchUserData(state.userId);
               } catch (fetchError) {
+    if (fetchError?.code === "SESSION_EXPIRED") return;
               }
             }, 1000);
           }
         } catch (serverError) {
+    if (serverError?.code === "SESSION_EXPIRED") return;
           console.error("⚠️ Server update failed, but local data saved:", serverError);
         }
 
@@ -730,6 +740,7 @@ export const useUserProfile = () => {
           closeFormAndReset();
         }
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error("API update error:", error);
         Alert.alert(
           "⚠️ Network Error",
@@ -796,6 +807,7 @@ export const useUserProfile = () => {
 
       const token = await getAuthToken();
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       Alert.alert(
         "Verification Failed",
         error.message || "Invalid OTP. Please try again."
@@ -949,12 +961,14 @@ export const useUserProfile = () => {
         try {
           await fetchUserData(state.userId);
         } catch (fetchError) {
+    if (fetchError?.code === "SESSION_EXPIRED") return;
         }
 
         closeFormAndReset();
         Alert.alert("Success ✅", "Profile updated successfully!");
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("❌ Submit Error:", error);
       Alert.alert("Error", error.message || "Failed to save data. Please try again.");
       updateState({ isLoading: false });

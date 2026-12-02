@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 import { API_BASE_URL_OLD,API_BASE_URL } from "../Config/API";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -21,6 +22,7 @@ export const getReferralDetails = async () => {
 
     return { success: true, data };
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("🔴 STEP 8: Catch error →", error);
     return { success: false, message: "Something went wrong" };
   }
@@ -65,6 +67,7 @@ export const getAppliedReferralStatus = async () => {
       appliedReferralData: hasAppliedReferral ? data[0] : null,
     };
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("🔴 STEP 10: Catch error →", error);
     return { success: false, hasAppliedReferral: false };
   }
@@ -109,6 +112,7 @@ export const applyReferralCode = async (referralCode) => {
       status: data.status,
     };
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     return {
       success: false,
       message: "Network error. Please try again.",
@@ -202,6 +206,7 @@ export const getRewardsData = async () => {
     }
 
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("🔴 STEP 10: Catch error →", error);
     return {
       success: false,

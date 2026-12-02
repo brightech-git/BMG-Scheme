@@ -61,6 +61,7 @@ const PaymentSuccess = () => {
         } else {
         }
       } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       } finally {
         setLoading(false);
       }
@@ -93,6 +94,7 @@ const PaymentSuccess = () => {
       
       return null;
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       return null;
     }
   };
@@ -215,6 +217,7 @@ const PaymentSuccess = () => {
 
         setSmsSent(true);
       } catch (err) {
+      if (err?.code === "SESSION_EXPIRED") return;
         // You might want to show an error message to the user
       } finally {
         setSmsSending(false);

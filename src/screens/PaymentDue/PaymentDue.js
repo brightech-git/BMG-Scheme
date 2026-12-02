@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
   View,
@@ -34,6 +35,7 @@ const formatDate = (dateString) => {
       year: 'numeric',
     });
   } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
     return 'N/A';
   }
 };
@@ -52,6 +54,7 @@ const formatDateTime = (dateTimeString) => {
       minute: '2-digit',
     });
   } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
     return 'N/A';
   }
 };
@@ -234,6 +237,7 @@ const SchemesScreen = ({ navigation }) => {
         const data = await response.json();
         setSchemes(data);
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error('Error fetching schemes:', error);
         setError(error.message);
       } finally {
@@ -330,6 +334,7 @@ const SchemesScreen = ({ navigation }) => {
         }),
       ]).start();
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error('Error loading scheme details:', error);
       setError('Failed to load scheme details');
     } finally {

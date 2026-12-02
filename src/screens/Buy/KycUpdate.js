@@ -149,6 +149,7 @@ export default function KycUpdate({ route, navigation }) {
         { text: "Return to Payment", onPress: () => navigation.goBack() },
       ]);
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       setSaveError(error.message || "Unable to update KYC. Please try again.");
     } finally {
       savingRef.current = false;

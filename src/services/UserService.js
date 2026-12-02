@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "../Config/API";
 
@@ -27,6 +28,14 @@ const request = async (url, options = {}, requireAuth = true, apiName = "Unknown
       data = JSON.parse(responseText);
     } catch {
       data = { message: responseText };
+    }
+
+    if (__DEV__ && apiName === "LOGIN_USER") {
+      console.log("[LOGIN] FULL API RESPONSE\n" + JSON.stringify({
+        endpoint: url,
+        status: response.status,
+        response: data,
+      }, null, 2));
     }
 
     // Check both HTTP status AND business logic errors in response
@@ -73,6 +82,7 @@ const request = async (url, options = {}, requireAuth = true, apiName = "Unknown
 
     return { success: true, data };
   } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") throw err;
     return {
       success: false,
       error: err.message || "Network error",
@@ -179,6 +189,7 @@ checkReferralCode: async (userId, referralCode) => {
       data,
     };
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("Referral check error:", error);
     return {
       success: false,

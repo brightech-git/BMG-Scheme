@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 // services/UserService.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "../Config/API";
@@ -28,6 +29,7 @@ async fetchUserData(userId) {
 
     return JSON.parse(responseText);
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("Error fetching user data:", error);
     throw error;
   }
@@ -68,6 +70,7 @@ async fetchUserData(userId) {
       // If update is successful, return the updated data
       return result;
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("❌ Error updating user data:", error);
       throw error;
     }
@@ -97,6 +100,7 @@ async fetchUserData(userId) {
 
       return result;
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("OTP Verification Error:", error);
       throw error;
     }
@@ -126,6 +130,7 @@ async fetchUserData(userId) {
         throw new Error("Invalid PIN code. No records found.");
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("Pincode fetch error:", error);
       throw error;
     }
@@ -136,6 +141,7 @@ async fetchUserData(userId) {
     try {
       return await AsyncStorage.getItem("userId");
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.error("Failed to load userId", error);
       throw error;
     }
@@ -357,6 +363,7 @@ export const parseAadhaarAddress = (addressString, splitAddressData) => {
 
     return null;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("Error parsing address:", error);
     return null;
   }

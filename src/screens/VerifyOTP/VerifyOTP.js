@@ -78,6 +78,7 @@ const VerifyOtpScreen = ({ route }) => {
       
       Alert.alert("OTP Resent", "New OTP has been sent to your mobile.");
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       const errorMessage =
         error?.message?.replace(/^Error:\s*/, "") ||
         "Failed to resend OTP. Please try again.";
@@ -126,6 +127,7 @@ const VerifyOtpScreen = ({ route }) => {
         navigation.navigate("LoginPage");
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Verify OTP Error:", error);
       Alert.alert(
         "Error",

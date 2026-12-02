@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, { useState, useCallback, useMemo, useEffect } from "react";
 import {
   View,
@@ -64,6 +65,7 @@ const closePreview = useCallback(() => {
       const ratesData = await response.json();
       setCurrentRates(ratesData);
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error fetching current rates:", error);
       Alert.alert("Error", "Failed to fetch current silver rates");
     } finally {
@@ -116,6 +118,7 @@ const closePreview = useCallback(() => {
         year: "numeric",
       });
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       return "Invalid Date";
     }
   }, []);
@@ -154,6 +157,7 @@ const closePreview = useCallback(() => {
           schemeData: productData,
         });
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error("PDF Generation Error:", error);
         Alert.alert("Error", "Failed to create PDF");
       }
@@ -207,6 +211,7 @@ const closePreview = useCallback(() => {
 
       await PaymentReceiptPDF.refreshCompanyData();
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       Alert.alert("Error", "Failed to refresh data. Please try again.");
     } finally {
       setRefreshing(false);

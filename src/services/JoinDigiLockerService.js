@@ -1,4 +1,4 @@
-import { fetch } from "expo/fetch";
+import { expoApiFetch as fetch } from "../utils/ApiFetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "../Config/API";
 import { readJsonResponse } from "../utils/ApiResponse";
@@ -72,6 +72,7 @@ const request = async (path, body) => {
     if (!result || result.success === false) throw new Error(result?.message || "Unable to verify with DigiLocker.");
     return result;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     
     if (controller.signal.aborted) throw new Error("DigiLocker request timed out. Please try again.");
     throw error;

@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 import { API_BASE_URL } from "../Config/API";
 
 export async function getAppBanners() {
@@ -19,6 +20,7 @@ export async function getAppBanners() {
 
     return json.sliders || [];
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("Banner API Error:", error);
     return []; // return empty to avoid crashes
   }

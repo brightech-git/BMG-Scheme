@@ -151,6 +151,7 @@ function OtpPage({ navigation, route }) {
             setSmsListenerReady(true);
           }
         } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
           console.error("❌ Error initializing SMS listener:", error);
           setWaitingForOtp(false);
           setSmsListenerReady(false);
@@ -172,6 +173,7 @@ function OtpPage({ navigation, route }) {
         setSmsListenerReady(false);
         setShowFullScreenLoader(false);
       } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
         console.error("Cleanup SMS listener error:", error);
       }
     };
@@ -259,6 +261,7 @@ const handleVerifyOtp = async () => {
             showToast("Account created, but referral code could not be applied");
           }
         } catch (referralError) {
+      if (referralError?.code === "SESSION_EXPIRED") return;
           console.error("❌ Referral API error:", referralError);
           // Still save user data even if referral API fails
           await saveUserData(userData);
@@ -281,6 +284,7 @@ const handleVerifyOtp = async () => {
       setShowFullScreenLoader(false);
     }
   } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
     console.error("❌ OTP verification error:", error);
     showToast("Verification failed. Please try again.");
     setShowFullScreenLoader(false);
@@ -321,6 +325,7 @@ const handleVerifyOtp = async () => {
         showToast(res.error || "Failed to resend OTP");
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Resend OTP error:", error);
       showToast("Failed to resend OTP. Try again.");
     }

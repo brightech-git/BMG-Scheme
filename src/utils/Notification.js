@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "./ApiFetch";
 import { Alert, Platform, PermissionsAndroid } from "react-native";
 import {
   getMessaging,
@@ -139,6 +140,7 @@ export async function sendPushTokenToServer(fcmToken, userId) {
     });
     return res.ok;
   } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") throw err;
     console.error("❌ Token send failed:", err);
     return false;
   }
@@ -163,6 +165,7 @@ export async function registerForPushNotifications(userId) {
 
     return fcmToken;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error("❌ Push registration error:", error);
     return null;
   }

@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 // services/SchemeBonusService.js
 
 import { API_BASE_URL } from "../Config/API";
@@ -15,6 +16,7 @@ export const getRemainingDaysData = async (schemeId, joinDate) => {
    
     return data;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     console.error('Error fetching remaining days data:', error);
     throw error;
   }

@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 import React, {
   useEffect,
   useState,
@@ -223,6 +224,7 @@ function MainLanding() {
       const data = await response.json();
       return data.remainingDays || 0;
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error fetching remaining days:", error);
       return 0; // Return 0 if there's an error
     }
@@ -250,6 +252,7 @@ function MainLanding() {
         const listeners = listenForNotifications();
         return () => removeNotificationListeners(listeners);
       } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
         console.error("Error initializing notifications:", err);
       }
     };
@@ -275,6 +278,7 @@ function MainLanding() {
       setSchemeRules(rulesMap);
       return rulesMap;
     } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
       console.error("Error fetching scheme rules:", err);
       return {};
     }
@@ -413,6 +417,7 @@ function MainLanding() {
 
         setProductData(processed);
       } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
         console.error("Error in fetchProductData:", err);
         setProductError("Failed to fetch schemes data");
       } finally {
@@ -454,6 +459,7 @@ function MainLanding() {
           fetchProductData(true);
         }
       } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
         console.warn("Payment recovery check failed:", e.message);
       }
     };

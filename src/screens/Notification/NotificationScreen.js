@@ -73,6 +73,7 @@ const NotificationItem = ({ item, index, onDelete, onMarkAsRead, userId }) => {
         await onMarkAsRead(item.id || item.Id, userId);
         setIsRead(true);
       } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
         console.error("Error marking notification as read:", error);
       } finally {
         setMarkingAsRead(false);
@@ -238,6 +239,7 @@ const NotificationsPage = () => {
       const storedUserId = await AsyncStorage.getItem('userId');
       return storedUserId;
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error('Error fetching userId from AsyncStorage:', error);
       return null;
     }
@@ -263,6 +265,7 @@ const NotificationsPage = () => {
         );
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error loading notifications:", error);
       setError(error.message);
       Alert.alert("Error", "Failed to load notifications");
@@ -280,6 +283,7 @@ const NotificationsPage = () => {
         setUnreadCount(response.data.unreadCount || 0);
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error loading unread count:", error);
     }
   };
@@ -297,6 +301,7 @@ const NotificationsPage = () => {
           setLoading(false);
         }
       } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
         console.error("Error initializing notifications:", error);
         setError("Failed to load user data");
         setLoading(false);
@@ -326,6 +331,7 @@ const NotificationsPage = () => {
         await loadUnreadCount(userId);
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error deleting notification:", error);
       Alert.alert("Error", "Failed to delete notification");
     }
@@ -356,6 +362,7 @@ const NotificationsPage = () => {
       }
       return false;
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error marking as read:", error);
       throw error;
     }
@@ -383,6 +390,7 @@ const NotificationsPage = () => {
         );
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error marking all as read:", error);
       Alert.alert("Error", "Failed to mark all as read");
     }
@@ -409,6 +417,7 @@ const NotificationsPage = () => {
               setUnreadCount(0);
               Alert.alert("Success", "All notifications deleted");
             } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
               console.error("Error deleting all notifications:", error);
               Alert.alert("Error", "Failed to delete all notifications");
             }

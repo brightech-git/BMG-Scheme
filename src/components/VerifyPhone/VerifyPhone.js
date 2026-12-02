@@ -74,6 +74,7 @@ const OtpModal = ({ visible, onClose, onVerified, showToast }) => {
         setConfirmPhoneNumber(existingPhone);
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error loading existing phone:", error);
     }
   };
@@ -146,6 +147,7 @@ const OtpModal = ({ visible, onClose, onVerified, showToast }) => {
       onVerified();
       resetModal();
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("❌ Error saving phone number:", error);
       setMessage("Failed to verify phone number. Please try again.");
       shakeAnimation();

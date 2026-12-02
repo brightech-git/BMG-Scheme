@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "./ApiFetch";
 // utils/PaymentUtils.js
 // Shared payment helpers: strict gateway URL classification, strict status
 // interpretation, fetch timeouts, idempotency guards, and pending-payment
@@ -20,6 +21,7 @@ export const fetchWithTimeout = async (url, options = {}, timeoutMs = 30000) => 
   try {
     return await fetch(url, { ...options, signal: controller.signal });
   } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") throw err;
     if (err.name === "AbortError") {
       const e = new Error("Request timed out. Please check your connection and try again.");
       e.isTimeout = true;
@@ -125,6 +127,7 @@ export const markTxnProcessed = async (merchantTxnNo) => {
   try {
     await AsyncStorage.setItem(PROCESSED_TXN_PREFIX + merchantTxnNo, "true");
   } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") throw e;
   }
 };
 
@@ -143,6 +146,7 @@ export const savePendingPayment = async (record) => {
     filtered.push({ ...record, createdAt: record.createdAt || new Date().toISOString() });
     await AsyncStorage.setItem(PENDING_PAYMENTS_KEY, JSON.stringify(filtered));
   } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") throw e;
   }
 };
 
@@ -168,5 +172,6 @@ export const clearPendingPayment = async (merchantTxnNo) => {
       JSON.stringify(list.filter((r) => r.merchantTxnNo !== merchantTxnNo))
     );
   } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") throw e;
   }
 };

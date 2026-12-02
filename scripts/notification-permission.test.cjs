@@ -34,6 +34,7 @@ function load({ os = 'android', status = 0, grant = false, storage = new Map(), 
       setItem: async (key, value) => storage.set(key, value),
     } };
     if (name.includes('Config/API')) return {};
+    if (name.includes('ApiFetch')) return { apiFetch: async () => ({ ok: true }) };
     throw Error(name);
   } };
   vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/utils/Notification.js', 'utf8'), {

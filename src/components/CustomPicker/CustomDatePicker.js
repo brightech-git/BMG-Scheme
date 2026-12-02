@@ -69,6 +69,7 @@ const CustomDatePicker = ({
           setSelectedDay(date.getDate());
         }
       } catch (e) {
+      if (e?.code === "SESSION_EXPIRED") return;
         console.warn("Invalid date format:", currentDate);
       }
     } else {

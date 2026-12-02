@@ -181,6 +181,7 @@ const ReferralScreen = () => {
       // Load referral schemes from API
       await loadReferralSchemes();
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Load data error:", error);
       Alert.alert("Error", "Something went wrong while loading data");
     } finally {
@@ -212,6 +213,7 @@ const ReferralScreen = () => {
         setReferralSchemes([]);
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Failed to load referral schemes:", error);
       setReferralSchemes([]);
     } finally {
@@ -327,6 +329,7 @@ const ReferralScreen = () => {
 
       Alert.alert("Success", "Referral link shared successfully!");
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Share error:", error);
       Alert.alert("Error", "Failed to share referral link");
     }
@@ -492,6 +495,7 @@ const ReferralScreen = () => {
         );
       }
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Submit referral code error:", error);
       Alert.alert("Error", "Something went wrong. Please try again.", [
         { text: "OK" },

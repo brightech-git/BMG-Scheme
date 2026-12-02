@@ -202,10 +202,19 @@ export const logoutUser = async () => {
       "debug_user_data",
       "userProfilePicture",
       "paymentResponse",
+      "digigoldUserData",
+      "digigoldMemberForm",
+      "digilocker_verification_id",
+      "pendingPhone",
+      "verifiedPhone",
+      "otp",
+      "PHONE_NUMBER",
+      "referralData",
     ];
     await AsyncStorage.multiRemove(sessionKeys);
   } catch (error) {
     console.error("❌ Error during logout cleanup:", error);
+    throw error;
   }
 };
 

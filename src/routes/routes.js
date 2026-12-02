@@ -8,6 +8,7 @@ import ForceUpdateScreen from "../screens/ForceUpdate/ForceUpdateScreen";
 import KycUpdate from "../screens/Buy/KycUpdate";
 import JoinDigiLocker from "../screens/AddNewMember/JoinDigiLocker";
 import { checkForAppUpdate } from "../utils/VersionChecker";
+import { flushSessionRedirect } from "../utils/SessionManager";
 
 
 const MainStack = createStackNavigator();
@@ -107,7 +108,7 @@ useEffect(() => {
   }
 
   return (
-    <NavigationContainer ref={ref}>
+    <NavigationContainer ref={ref} onReady={flushSessionRedirect}>
       <MainStack.Navigator
         screenOptions={{ headerShown: false }}
         initialRouteName={initialRoute.name}

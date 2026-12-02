@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 import { API_BASE_URL } from "../Config/API";
 import { Platform } from "react-native";
 const OtpVerifyLib = Platform.OS === "android" ? require("react-native-otp-verify") : {};
@@ -14,6 +15,7 @@ class OTPService {
       }
       throw new Error("Unable to generate hash key");
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.warn("Failed to get hash:", error);
       throw error;
     }
@@ -22,20 +24,35 @@ class OTPService {
   // Send OTP for forgot password
   async sendForgotPasswordOTP(contactNumber, hashKey) {
     const payload = { contactNumber, hashKey };
-
-    const response = await fetch(`${API_BASE_URL}/user/forgot-password`, {
+    const endpoint = `${API_BASE_URL}/user/forgot-password`;
+    if (__DEV__) console.log("[FORGOT PASSWORD] API REQUEST\n" + JSON.stringify({ endpoint, method: "POST", payload }, null, 2));
+    try {
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
 
     const data = await this._parseResponse(response);
+    if (__DEV__) console.log("[FORGOT PASSWORD] API RESPONSE\n" + JSON.stringify({ endpoint, status: response.status, ok: response.ok, response: data }, null, 2));
 
     if (!response.ok) {
-      throw new Error(data.error || data.message || "Failed to send OTP");
+      const error = new Error(data.message || data.error || "Failed to send OTP");
+      error.status = response.status;
+      error.backendResponse = data;
+      throw error;
     }
 
     return data;
+    } catch (error) {
+      if (__DEV__) console.log("[FORGOT PASSWORD] API ERROR\n" + JSON.stringify({
+        endpoint,
+        status: error.status ?? "No HTTP response",
+        message: error.message,
+        response: error.backendResponse ?? null,
+      }, null, 2));
+      throw error;
+    }
   }
 
   // Send OTP for contact number update
@@ -131,6 +148,7 @@ class UserService {
         return routeParams?.userId || null;
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
       console.warn("Error loading user data:", error);
       return null;
     }

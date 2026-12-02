@@ -51,6 +51,7 @@ const SchemeDetailsPage = ({
         const data = await getTranTypes();
         setTranTypes(data || []);
       } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
         console.error("❌ TranType fetch error:", error);
         Alert.alert("Error", "Unable to load payment modes");
       } finally {

@@ -35,7 +35,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import memberPhotoService from "../../../services/UserProfileService";
 import { API_BASE_URL } from "../../../Config/API";
-import { fetch } from "expo/fetch";
+import { expoApiFetch as fetch } from "../../../utils/ApiFetch";
 import { readJsonResponse } from "../../../utils/ApiResponse";
 
 const { COLORS, SIZES, FONTS, moderateScale } = theme;
@@ -148,6 +148,7 @@ const DrawerMenu = ({ isVisible, onClose }) => {
         await AsyncStorage.setItem("userProfilePicture", storedProfilePic);
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       if (controller.signal.aborted || error.name === 'AbortError') {
         return;
       }
@@ -159,6 +160,7 @@ const DrawerMenu = ({ isVisible, onClose }) => {
         const storedData = await getUserData();
         if (storedData) setUserData(storedData);
       } catch (storageError) {
+    if (storageError?.code === "SESSION_EXPIRED") return;
         console.error("Storage fallback error:", storageError);
       }
 
@@ -192,6 +194,7 @@ const DrawerMenu = ({ isVisible, onClose }) => {
           initialFetchTimer = setTimeout(fetchUserDataFromAPI, 500);
         }
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error("Error fetching initial user data:", error);
       }
     };
@@ -354,6 +357,7 @@ const pickImageFromGallery = useCallback(async () => {
       setPreviewModalVisible(true);
     }
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
     console.error("Error picking image:", error);
     Alert.alert("Error", "Failed to pick image from gallery.");
   }
@@ -379,6 +383,7 @@ const pickImageFromGallery = useCallback(async () => {
         setPreviewModalVisible(true);
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error taking photo:", error);
       Alert.alert("Error", "Failed to take photo.");
     }
@@ -415,6 +420,7 @@ const pickImageFromGallery = useCallback(async () => {
         Alert.alert("Warning", "Upload completed but no photo path returned.");
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Upload error:", error);
       Alert.alert("Upload Failed", error.message || "Failed to upload profile picture.");
     } finally {
@@ -439,6 +445,7 @@ const pickImageFromGallery = useCallback(async () => {
               await AsyncStorage.removeItem("userProfilePicture");
               Alert.alert("Success", "Profile picture removed successfully!");
             } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
               console.error("Delete error:", error);
               Alert.alert("Error", "Failed to delete profile picture.");
             } finally {
@@ -490,6 +497,7 @@ const pickImageFromGallery = useCallback(async () => {
             // flag and payment-recovery/idempotency records.
             await logoutUser();
           } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
             console.error("Logout error:", error);
           } finally {
             onClose();
@@ -505,6 +513,7 @@ const pickImageFromGallery = useCallback(async () => {
       const url = "https://play.google.com/store/apps/details?id=com.bmg.bmgscheme";
       await Share.share({ message: `Check out this app: ${url}`, url });
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Share error", error);
     }
   }, []);
@@ -524,6 +533,7 @@ const pickImageFromGallery = useCallback(async () => {
 
       Alert.alert("Can't open store", "Unable to open the store URL.");
     } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
       console.error("RateUs error", err);
     }
   }, []);

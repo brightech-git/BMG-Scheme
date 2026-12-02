@@ -30,6 +30,7 @@ const EnterNumberScreen = ({ navigation, route }) => {
         const userData = await UserService.loadUserData(mode, route.params);
         setUserId(userData);
       } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
         console.warn("Error loading user:", error);
       }
     };
@@ -48,6 +49,7 @@ const EnterNumberScreen = ({ navigation, route }) => {
       setLoading(true);
 
       if (mode === "forgot") {
+        if (__DEV__) console.log("[FORGOT PASSWORD] Preparing OTP request: getting SMS hash key");
         const hashKey = await OTPService.getHashKey();
         await OTPService.sendForgotPasswordOTP(contactNumber, hashKey);
 
@@ -72,6 +74,8 @@ const EnterNumberScreen = ({ navigation, route }) => {
         });
       }
     } catch (error) {
+      if (mode === "forgot" && __DEV__) console.log("[FORGOT PASSWORD] SUBMISSION FAILED\n" + JSON.stringify({ message: error.message, status: error.status ?? null }, null, 2));
+      if (error?.code === "SESSION_EXPIRED") return;
       const errorMessage =
         error?.message?.replace(/^Error:\s*/, "") ||
         "Failed to send OTP. Please try again.";

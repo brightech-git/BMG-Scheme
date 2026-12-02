@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../../utils/ApiFetch";
 import React, { useState, useEffect } from 'react';
 import * as Application from 'expo-application';
 import {
@@ -51,6 +52,7 @@ function ProfileContainer(props) {
           }
         }
       } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
         console.error('Error fetching user details:', error);
       }
     };
@@ -74,6 +76,7 @@ function ProfileContainer(props) {
             try {
               await logoutUser();
             } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
               console.error('Error during logout:', error);
             } finally {
               navigation.replace('LoginPage');

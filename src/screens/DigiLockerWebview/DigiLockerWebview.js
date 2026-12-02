@@ -56,6 +56,7 @@ const DigiLockerWebViewScreen = () => {
           navigation.replace("UserRegisterForm", { userId, ...params });
         }
       } catch (e) {
+      if (e?.code === "SESSION_EXPIRED") return;
         navigation.goBack();
       }
     } else {
@@ -192,6 +193,7 @@ const DigiLockerWebViewScreen = () => {
       }
 
     } catch (error) {
+      if (error?.code === "SESSION_EXPIRED") return;
       console.error("Verification completion error:", error);
       if (onVerificationComplete) {
         onVerificationComplete({

@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../utils/ApiFetch";
 // 👉 Update with your backend base URL
 import { API_BASE_URL_OLD } from "../Config/API";
 
@@ -33,6 +34,7 @@ export const insertSchemeCollection = async (data) => {
 
     return result;
   } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") throw error;
     throw error;
   }
 };

@@ -220,12 +220,7 @@ export default function ResetMpinScreen() {
     } catch (error) {
       console.error("Reset MPIN Error:", error);
 
-      if (error.message === "SESSION_EXPIRED") {
-        setErrorMessage("Session expired. Please log in again.");
-        triggerShake();
-        setTimeout(() => navigation.replace("LoginPage"), 1500);
-        return;
-      }
+      if (error.code === "SESSION_EXPIRED") return;
 
       // More specific error messages
       if (error.message) {

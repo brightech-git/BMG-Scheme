@@ -1,3 +1,4 @@
+import { apiFetch as fetch } from "../../utils/ApiFetch";
 // SchemeListPage.js
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
@@ -120,6 +121,7 @@ const SchemeListPage = ({ route, navigation }) => {
         }
       }
     } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
       console.error("Phone load error:", err);
       setError("Failed to load phone number");
       setLoading(false);
@@ -139,6 +141,7 @@ const SchemeListPage = ({ route, navigation }) => {
           const apiData = await getRemainingDaysData(schemeId, extractedDate);
           apiDataMap[`${schemeId}_${scheme.joinDate}`] = apiData;
         } catch (apiError) {
+    if (apiError?.code === "SESSION_EXPIRED") return;
           console.warn(
             `Failed to fetch API data for scheme ${schemeId}:`,
             apiError,
@@ -172,6 +175,7 @@ const SchemeListPage = ({ route, navigation }) => {
         return [];
       }
     } catch (error) {
+    if (error?.code === "SESSION_EXPIRED") return;
       console.error("Error fetching redemption status:", error);
       return [];
     } finally {
@@ -247,6 +251,7 @@ const SchemeListPage = ({ route, navigation }) => {
         // Set redemption status data
         setRedemptionStatusData(redemptionData || []);
       } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
         console.error("Error fetching schemes:", err);
         setError("Failed to load schemes. Please try again.");
       } finally {
@@ -351,6 +356,7 @@ const SchemeListPage = ({ route, navigation }) => {
                 const day = String(joinDate.getDate()).padStart(2, "0");
                 maturityDate = `${year}-${month}-${day}`;
               } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
                 console.error("Error calculating maturity date:", e);
                 maturityDate = scheme.maturityDate
                   ? extractDatePart(scheme.maturityDate)
@@ -455,6 +461,7 @@ const SchemeListPage = ({ route, navigation }) => {
                 });
               }
             } catch (err) {
+    if (err?.code === "SESSION_EXPIRED") return;
               console.error("Redemption error:", err);
               setRedemptionMessage({
                 type: "error",
@@ -565,6 +572,7 @@ const SchemeListPage = ({ route, navigation }) => {
             });
           }
         } catch (e) {
+    if (e?.code === "SESSION_EXPIRED") return;
           console.error("Error parsing submission date:", e);
         }
       }

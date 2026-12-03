@@ -1,6 +1,12 @@
 {
   "android": {
-    "latestVersion": "1.5.5",
+    "latestVersion": "1.5.7",
+    "versionCode": 57,
     "playStoreUrl": "https://play.google.com/store/apps/details?id=com.bmg.bmgscheme"
+  },
+  "ios": {
+    "latestVersion": "1.5.7",
+    "buildNumber": "57",
+    "appStoreUrl": "https://apps.apple.com/in/app/bmg-digi-scheme/id6755905380"
   }
 }

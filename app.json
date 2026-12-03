@@ -16,8 +16,12 @@
       "supportsTablet": true,
       "usesAppleSignIn": true,
       "bundleIdentifier": "com.bmg.bmgscheme",
+      "buildNumber": "57",
       "googleServicesFile": "./GoogleService-Info.plist",
-      "appleTeamId": "236BJUX2XU"
+      "appleTeamId": "236BJUX2XU",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "permissions": [

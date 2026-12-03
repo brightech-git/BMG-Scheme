@@ -40,8 +40,20 @@ function LoginPage({ route }) {
   });
   const [loading, setLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState(false);
+  const [appleAvailable, setAppleAvailable] = useState(false);
 
   const navigation = useNavigation();
+
+  useEffect(() => {
+    if (Platform.OS !== "ios") return;
+    let active = true;
+    AppleAuthentication.isAvailableAsync().then((available) => {
+      if (active) setAppleAvailable(available);
+    }).catch(() => {
+      if (active) setAppleAvailable(false);
+    });
+    return () => { active = false; };
+  }, []);
 
   // ✅ Google Sign-In Config
   useEffect(() => {
@@ -113,6 +125,7 @@ function LoginPage({ route }) {
 
   // ✅ Google Sign-In
   const handleGoogleSignIn = async () => {
+    if (Platform.OS !== "android" || loading || socialLoading) return;
     try {
       setSocialLoading(true);
       await GoogleSignin.hasPlayServices();
@@ -131,6 +144,7 @@ function LoginPage({ route }) {
 
   // ✅ Apple Sign-In
   const handleAppleSignIn = async () => {
+    if (Platform.OS !== "ios" || loading || socialLoading) return;
     try {
       setSocialLoading(true);
       const isAvailable = await AppleAuthentication.isAvailableAsync();
@@ -184,7 +198,7 @@ function LoginPage({ route }) {
         await saveUserData(response.data);
         showToast(message || `Logged in successfully with ${provider === "apple" ? "Apple" : "Google"}`);
 
-        if (!contactNumber || contactNumber.trim() === "") {
+        if (!contactNumber || String(contactNumber).trim() === "") {
           navigation.navigate("GoogleContactUpdate", { userId: id, email, username });
         } else {
           navigation.navigate(resetMpin ? "ForgotMpin" : "VerifyMpinScreen");
@@ -366,6 +380,7 @@ function LoginPage({ route }) {
                   </LinearGradient>
                 </TouchableOpacity>
 
+                {(Platform.OS === "android" || (Platform.OS === "ios" && appleAvailable)) && <>
                 {/* Divider */}
                 <View style={styles.dividerContainer}>
                   <View style={styles.divider} />
@@ -374,10 +389,10 @@ function LoginPage({ route }) {
                 </View>
 
                 {/* Google Button */}
-                <TouchableOpacity
+                {Platform.OS === "android" && <TouchableOpacity
                   style={[styles.googleButton, socialLoading && styles.disabledButton]}
                   onPress={handleGoogleSignIn}
-                  disabled={socialLoading}
+                  disabled={socialLoading || loading}
                 >
 
                   {socialLoading ? (
@@ -391,7 +406,18 @@ function LoginPage({ route }) {
                       <Text style={styles.googleButtonText}>Continue with Google</Text>
                     </View>
                   )}
-                </TouchableOpacity>
+                </TouchableOpacity>}
+
+                {Platform.OS === "ios" && appleAvailable && (
+                  <AppleAuthentication.AppleAuthenticationButton
+                    buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                    buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                    cornerRadius={8}
+                    style={{ width: "100%", height: 48 }}
+                    onPress={handleAppleSignIn}
+                  />
+                )}
+                </>}
 
                 {/* Register */}
                 <View style={styles.registerContainer}>
